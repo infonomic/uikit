@@ -243,6 +243,181 @@ that differed from the spec._
   these files because it runs per workspace package, but `.claude` and `.agents`
   are now excluded in the root `biome.jsonc`, as `.changeset/*.md` already is.
 
+### M1 (2026-11-30, branch `feat/core-button-modal`, stacked on `docs/agent-guidance`)
+
+**Frozen subpath names**
+
+- `@infonomic/uikit/classes/<name>`: the class helpers, the raw typed map
+  (`<name>Styles`) and the anatomy contract (`<name>Contract`). Importing it loads
+  the component's stylesheet.
+- `@infonomic/uikit/css/<name>.css`: the same compiled stylesheet on its own.
+- `scripts/build-core-exports.js` builds flat `dist/classes/` and `dist/css/`
+  directories from every `*.classes.ts`, so `package.json` carries two static
+  wildcard exports instead of generated entries. It fails on a duplicate name.
+  It also writes `<name>.module.css.d.ts` beside the compiled map, which is what
+  gives the published map exact keys.
+
+**Committed guards** (`pnpm --filter @infonomic/uikit test`, 19 source tests;
+`test:css-build`, 23 with the build checks; all pass; `typecheck` and `lint` clean)
+
+- `plain-class-coverage`: scoped to button and modal. Run against the pre-change
+  Modal stylesheet it reports the two transition rules, so it catches the case it
+  was written for.
+- `class-output`: baseline recorded from the built React components before the
+  change (`tests/fixtures/class-output.json`, regenerate with
+  `tests/helpers/record-class-output.mjs`). The matrix varies intent, variant and
+  size one at a time rather than as a full product, because they map to
+  independent classes.
+- `anatomy-contract`: discovers every `*.contract.ts`.
+- The tests load kit source that imports CSS through `tests/helpers/css-stub.mjs`
+  (`node:module` `registerHooks`).
+
+**Adapter changes**
+
+- React `Button`, `IconButton` and the Modal parts build their classes from the
+  helpers. New, additive hooks: `infonomic-button-full-width`,
+  `infonomic-button-square`, `infonomic-button-round`.
+- Astro `Button` and `IconButton` keep their bare hooks and add the
+  `infonomic-*` ones. They now import the packaged class map, not the raw
+  module: `IconButton` needs `.button.square` from the same compiled sheet as
+  `Button`. Other Astro components still compile raw modules in the host.
+- `modal.module.css`: plain-class selectors added to the backdrop and wrapper
+  transition rules. `button.module.css` needed none.
+
+**Four-consumer check** (hand-run; scratchpad copies of the three demo apps and
+`fixtures/effect-ui`, each installed in isolation from the same tarball; Chrome
+through Playwright; development server and production build; light and dark)
+
+| | React | Astro | HTML | Effect UI |
+|---|---|---|---|---|
+| Button computed style (fill, text colour, min-height) | reference | same | same | same |
+| `infonomic-button*` hooks present | yes | yes, plus bare `button filled md primary` | hand-written | yes |
+| `@layer overrides` on `.infonomic-button` (radius 0) | applied | applied | applied | applied |
+| Utility on the same element wins | yes (Tailwind `rounded-full`) | yes (hand-written rule) | yes (hand-written rule) | yes (hand-written rule) |
+| Six Modal parts found by plain hook | yes | yes | yes | yes |
+| Backdrop, wrapper, container computed style | reference | same | same | same |
+| `@layer overrides` on `.infonomic-modal-backdrop` | applied | applied | applied | applied |
+| Backdrop opacity with / without `data-starting-style` | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
+| Real open and close sets starting and ending attributes | yes | n/a (static markup) | n/a (static markup) | yes |
+
+Differences seen, all from the host and not the kit: Tailwind's `rounded-full`
+computes to a larger radius than the stand-in rule; the React demo maps the
+kit's shadow token through its Tailwind theme, so the container shadow differs;
+class order differs in hand-written markup.
+
+Deviations from the spec's wording:
+
+- Only the React demo has Tailwind. Astro, HTML and the fixture used a
+  hand-written rule in `@layer utilities`.
+- The utility check was run on Button only. The React `Modal` has no way to put
+  a class on its backdrop, so "a utility on the same element" could not be
+  applied there in every consumer. The override check ran on both.
+- The transition was checked by setting the attribute and reading the settled
+  opacity, plus observing that a real open and close sets both attributes in
+  React and Effect UI. Interpolated values mid-transition were not sampled.
+
+**Effect UI fixture**
+
+- Type-checks under `strict` and `exactOptionalPropertyTypes` against the
+  tarball's types, including assertions that the class maps are not `any` and
+  have exact keys (`src/types.check.ts`).
+- Production bundle: 222 kB JS, no React or Base UI code (searched for
+  `react-dom`, `react.element`, `react.transitional`, `base-ui`, `useState`,
+  `__CLIENT_INTERNALS`: none).
+- Install: pnpm reported no peer warnings, but the kit's dependencies bring in
+  `react`, `react-dom`, `@base-ui/react`, `react-day-picker`, `motion`,
+  `date-fns`, `zod`, `zod-form-data`, `prism-react-renderer`, `clsx` and
+  `npm-run-all` (186 packages in the store for the fixture). None reach the
+  bundle. **Decided (owner, 2026-11-30):** leave as is; splitting the package
+  is a larger change than this experiment justifies. `npm-run-all`, a build
+  tool that was listed under `dependencies`, moved to `devDependencies`; the
+  fixture's tarball and lockfile were refreshed after that move.
+- Server side: the class helpers load through Vite's SSR module loader. Plain
+  Node cannot import them (`Unknown file extension ".css"`), as expected. The
+  reviewer rendered the fixture page with `HtmlServer.renderToHtml` through a
+  temporary Vite SSR entry, dialog closed and open: both produced the Button
+  hook, and the open render the Modal backdrop and container hooks.
+
+**Found on the way**
+
+- **Astro hosts must bundle the kit.** Installed from a tarball (as from npm),
+  every page using a kit `.astro` component failed with
+  `Unknown file extension ".astro"` until the host added
+  `vite.resolve.noExternal: ['@infonomic/uikit']`. This predates this work and
+  does not show in the workspace, where the link is bundled anyway. The demo
+  app now sets it; the README needs to say so (M4).
+- **The Astro demo had neither half of the layer-order integration.** On a page
+  where `global.css` was the first stylesheet, Astro's dev server produced an
+  order with `infonomic-base` last, and the reset's transparent button
+  background beat the component fill. The existing demo pages were right only
+  because a component stylesheet happened to load first. `apps/astro` now has
+  the head statement and the PostCSS plugin, and its build output opens with
+  the full order. Whether an Astro production build shows the same fault
+  without the integration was not tested.
+- pnpm 12.21 was the version on PATH for the isolated installs; the repo pins
+  11.5.2.
+
+**Done ahead of plan, at the owner's request**
+
+- `npm-run-all` moved from `dependencies` to `devDependencies`.
+- README brought up to date now rather than in M2 and M4: the layer paragraph in
+  "Other key points" (it showed a superseded order), the classes-versus-attributes
+  rule, class hooks, new "Astro" and "Plain HTML and class hooks" subsections
+  under Getting Started, and "Using the kit with other frameworks" (helpers,
+  adapter requirement, compatibility promise, install versus bundle). M2 and M4
+  now only need to update the coverage lists there.
+- AGENTS.md: the framework-neutral entries must stay free of React. The build
+  check now follows every built `*.classes.js` through its imports and fails if
+  one reaches a package or a non-helper module (24 tests with the build checks).
+
+**Changes after the M1 review**
+
+The reviewer found three gaps by mutating the code; each now has a regression
+test that fails on the mutation.
+
+- *The plain-class guard accepted a wrong public hook* (swapping the primary and
+  secondary selectors passed), and its classifier used a shared `/g` regex with
+  `.test()`, so the same selector alternated between true and false. The guard
+  now translates each module selector into the plain selector the contract
+  documents for it and requires that selector in the same rule. Contracts gained
+  `moduleClass` per part, and `modifiers` became module-class-to-plain-class
+  maps, so the mapping lives in one place. Coverage now applies to every module
+  that has a contract; the hand-kept list is gone.
+- *The anatomy guard lost a state from one part when another part declared it.*
+  States are now compared per part in both directions, as are variables: a
+  variable a part reads that nothing in the kit sets must be documented on that
+  part, and a documented one must be read there.
+- *Exact map keys were lost under TypeScript `nodenext` resolution*, which looks
+  for `x.module.d.css.ts` where `bundler` looks for `x.module.css.d.ts`. The
+  build writes both. The fixture's `typecheck` now runs the type assertions
+  under both resolutions; removing the new file makes the `nodenext` run fail.
+
+Consequence for M2: closing a module's plain-class gaps under the guard needs
+that module's contract (parts and classes) first, so M2 writes the contracts
+and M3 adds the helpers and adapter changes.
+
+State after the review changes: 25 source tests, 30 with the build checks, all
+passing; `typecheck` and `lint` clean; fixture type-checks under both
+resolutions and builds from the refreshed tarball.
+
+**Checklist for each component in M3**
+
+1. Read the React and Astro components; list every class they emit today,
+   bare hooks included. Record the baseline before changing anything.
+2. `<name>.contract.ts`: parts, plain class and module class per part,
+   modifiers as module-class-to-plain-class maps, states, adapter-supplied and
+   theming variables. The guards then check the module against it.
+3. `<name>.classes.ts`: a part map always; a recipe function only if the
+   component composes author choices. Re-export the raw map and the contract.
+   No framework imports.
+4. Close plain-class gaps in the module; the coverage guard picks it up from
+   the contract.
+5. Switch the React component to the helpers. Keep its own extra hooks.
+6. Switch the Astro component, if there is one, to the packaged helpers in the
+   same commit as any sibling that shares its module, and keep its bare hooks.
+7. Extend the class-output baseline and tests.
+8. Build; run `test`, `test:css-build`, `typecheck`, `lint`.
+
 ## Noted for later (base scales)
 
 - `button.module.css`: hard-coded min-heights, font sizes and paddings per size.

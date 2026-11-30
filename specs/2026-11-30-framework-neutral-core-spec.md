@@ -307,11 +307,16 @@ target the old names.
   the top layer in place rather than through a body portal, adds a presentational
   first child inside portals and positioners, and has no focus-guard spans. Kit
   rules must not depend on `:first-child` or sibling position in those parts.
-- **Typed maps through `exports`.** Whether the `types` condition resolves cleanly
-  for the map modules in a consumer is confirmed in M1.
+- **Astro hosts.** A host that installs the kit from npm must list it in
+  `vite.resolve.noExternal`, and needs both halves of the layer-order integration.
+  Found in M1; the README must say so.
 - **Server rendering.** The map modules import CSS, which plain Node cannot load
   without a bundler.
 - **Plain-class state on hand-written markup** only works if the author also writes
   the state attributes. The README must say so.
-- **Open:** final subpath names (M1); whether any dependency or peer change follows
-  from the recorded Effect-only install (M1); fate of each legacy global sheet (M2).
+- **Settled in M1:** the subpaths are `@infonomic/uikit/classes/<name>` and
+  `@infonomic/uikit/css/<name>.css`.
+- **Open:** whether to reduce what an Effect-only consumer installs. M1 recorded
+  that the kit's dependencies bring in React, Base UI and others, with no peer
+  warnings and none of it in the bundle (see the plan's results); fate of each
+  legacy global sheet (M2).
