@@ -3,7 +3,7 @@
 import cx from 'clsx'
 
 import { Button } from './button'
-import styles from './button.module.css'
+import { buttonStyles as styles } from './button.classes.js'
 import type { ButtonProps } from './button.js'
 
 type IconButtonProps = ButtonProps & {
@@ -31,8 +31,8 @@ export const IconButton = ({
         variant,
         size,
         intent,
-        { [styles.square]: square },
-        { [styles.round]: !square && round },
+        { 'infonomic-button-square': square, [styles.square]: square },
+        { 'infonomic-button-round': !square && round, [styles.round]: !square && round },
         className
       )}
       {...rest}

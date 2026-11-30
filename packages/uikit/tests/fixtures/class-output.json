@@ -1,0 +1,268 @@
+{
+  "react": {
+    "Button": {
+      "{}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "primary"]
+      },
+      "{\"intent\":\"primary\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "primary"]
+      },
+      "{\"intent\":\"secondary\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-secondary",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "secondary"]
+      },
+      "{\"intent\":\"noeffect\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-noeffect",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "noeffect"]
+      },
+      "{\"intent\":\"success\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-success",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "success"]
+      },
+      "{\"intent\":\"info\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-info",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "info"]
+      },
+      "{\"intent\":\"warning\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-warning",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "warning"]
+      },
+      "{\"intent\":\"danger\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-danger",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "danger"]
+      },
+      "{\"variant\":\"filled\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "primary"]
+      },
+      "{\"variant\":\"filled-weak\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled-weak",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled-weak", "md", "primary"]
+      },
+      "{\"variant\":\"outlined\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-outlined",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "outlined", "md", "primary"]
+      },
+      "{\"variant\":\"gradient\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-gradient",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "gradient", "md", "primary"]
+      },
+      "{\"variant\":\"text\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-text",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "text", "md", "primary"]
+      },
+      "{\"size\":\"xs\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-xs"
+        ],
+        "keys": ["button", "filled", "xs", "primary"]
+      },
+      "{\"size\":\"sm\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-sm"
+        ],
+        "keys": ["button", "filled", "sm", "primary"]
+      },
+      "{\"size\":\"md\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "primary"]
+      },
+      "{\"size\":\"lg\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-lg"
+        ],
+        "keys": ["button", "filled", "lg", "primary"]
+      },
+      "{\"size\":\"xl\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-xl"
+        ],
+        "keys": ["button", "filled", "xl", "primary"]
+      },
+      "{\"fullWidth\":true}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-md"
+        ],
+        "keys": ["button", "filled", "md", "primary", "fullWidth"]
+      },
+      "{\"intent\":\"danger\",\"variant\":\"outlined\",\"size\":\"lg\",\"fullWidth\":true}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-danger",
+          "infonomic-button-outlined",
+          "infonomic-button-lg"
+        ],
+        "keys": ["button", "outlined", "lg", "danger", "fullWidth"]
+      }
+    },
+    "IconButton": {
+      "{}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-sm",
+          "icon-button",
+          "sm"
+        ],
+        "keys": ["button", "filled", "sm", "primary", "round"]
+      },
+      "{\"square\":true}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-sm",
+          "icon-button",
+          "sm"
+        ],
+        "keys": ["button", "filled", "sm", "primary", "square"]
+      },
+      "{\"round\":false}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-primary",
+          "infonomic-button-filled",
+          "infonomic-button-sm",
+          "icon-button",
+          "sm"
+        ],
+        "keys": ["button", "filled", "sm", "primary"]
+      },
+      "{\"intent\":\"danger\",\"variant\":\"outlined\",\"size\":\"lg\"}": {
+        "hooks": [
+          "infonomic-button",
+          "infonomic-button-danger",
+          "infonomic-button-outlined",
+          "infonomic-button-lg",
+          "icon-button",
+          "outlined",
+          "lg",
+          "danger"
+        ],
+        "keys": ["button", "outlined", "lg", "danger", "round"]
+      }
+    },
+    "Modal": {
+      "backdrop": {
+        "hooks": ["infonomic-modal-backdrop"],
+        "keys": ["backdrop"]
+      },
+      "wrapper": {
+        "hooks": ["infonomic-modal-wrapper"],
+        "keys": ["modal-wrapper"]
+      },
+      "container": {
+        "hooks": ["infonomic-modal-container"],
+        "keys": ["modal-container"]
+      },
+      "header": {
+        "hooks": ["infonomic-modal-header", "prose"],
+        "keys": ["modal-header"]
+      },
+      "content": {
+        "hooks": ["infonomic-modal-content"],
+        "keys": ["modal-content"]
+      },
+      "actions": {
+        "hooks": ["infonomic-modal-actions"],
+        "keys": ["modal-actions"]
+      }
+    }
+  },
+  "astro": {
+    "Button": {
+      "hooks": ["button", "<variant>", "<size>", "<intent>"]
+    },
+    "IconButton": {
+      "hooks": ["icon-button", "<variant>", "<size>", "<intent>"]
+    }
+  }
+}

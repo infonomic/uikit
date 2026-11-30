@@ -25,7 +25,9 @@
   }
 
   .backdrop[data-starting-style],
-  .backdrop[data-ending-style] {
+  .backdrop[data-ending-style],
+  :global(.infonomic-modal-backdrop)[data-starting-style],
+  :global(.infonomic-modal-backdrop)[data-ending-style] {
     opacity: 0;
   }
 
@@ -53,7 +55,9 @@
   }
 
   .modal-wrapper[data-starting-style],
-  .modal-wrapper[data-ending-style] {
+  .modal-wrapper[data-ending-style],
+  :global(.infonomic-modal-wrapper)[data-starting-style],
+  :global(.infonomic-modal-wrapper)[data-ending-style] {
     opacity: 0;
   }
 

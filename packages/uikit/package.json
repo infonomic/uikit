@@ -27,6 +27,7 @@
     "build": "run-s build:*",
     "build:clean": "rimraf dist build",
     "build:code": "rslib build",
+    "build:core-exports": "node ./scripts/build-core-exports.js",
     "build:astro": "node ./scripts/build-astro.js",
     "build:css": "lightningcss --bundle ./src/styles/reset.css ./src/styles/styles.css ./src/styles/typography.css --output-dir ./dist/styles",
     "build:minify": "lightningcss --minify ./dist/styles/reset.css ./dist/styles/styles.css ./dist/styles/typography.css --output-dir ./dist/styles",
@@ -76,6 +77,15 @@
     "./components.css": {
       "import": "./dist/styles/components-vanilla.css",
       "default": "./dist/styles/components-vanilla.css"
+    },
+    "./classes/*": {
+      "types": "./dist/classes/*.d.ts",
+      "import": "./dist/classes/*.js",
+      "default": "./dist/classes/*.js"
+    },
+    "./css/*.css": {
+      "import": "./dist/css/*.css",
+      "default": "./dist/css/*.css"
     },
     "./css-layers": {
       "types": "./dist/css-layers.d.ts",
