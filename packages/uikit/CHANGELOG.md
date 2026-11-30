@@ -1,5 +1,12 @@
 # @infonomic/uikit
 
+## 7.0.0
+
+### Major Changes
+
+- added framework-neutral `classes/<name>` and `css/<name>.css` entries with a contract for every component, and made every documented `infonomic-*` class work on hand-written markup
+  labels now follow the size of their field (**`Label`**, **`Input`**, **`Checkbox`**), with class-name and sizing changes listed under "Upgrading to 7.0" in the README
+
 ## 6.9.1
 
 ### Patch Changes
