@@ -414,6 +414,31 @@ test('the accordion still ships the keyframes whose names 7.0.0 published', buil
   }
 })
 
+test('the ripple entry is published and imports nothing', buildCheck, async () => {
+  const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+  const entry = pkg.exports['./ripple']
+  assert.ok(entry, 'package.json exports ./ripple')
+  for (const file of [entry.types, entry.import, entry.default])
+    assert.ok(existsSync(resolve(root, file)), `${file} is built`)
+  // Any framework imports this entry, so it may reach no package and no other
+  // file: React, Base UI and the rest stay out of that consumer's bundle.
+  const code = readFileSync(resolve(root, entry.import), 'utf8')
+  assert.deepEqual([...code.matchAll(/(?:from|import)\s*["']([^"']+)["']/g)], [])
+  const types = readFileSync(resolve(root, entry.types), 'utf8')
+  assert.doesNotMatch(types, /from\s*["']/)
+  const ripple = await import(pathToFileURL(resolve(root, entry.import)).href)
+  assert.equal(typeof ripple.attachRipple, 'function')
+  assert.equal(typeof ripple.Ripple, 'function')
+})
+
+test('the React Button marks itself so a shared ripple listener skips it', () => {
+  const button = readFileSync(resolve(root, 'src/components/button/button.tsx'), 'utf8')
+  assert.match(button, /'data-ripple': ripple === true \? 'self' : 'false'/)
+  const ripple = readFileSync(resolve(root, 'src/lib/ripple.ts'), 'utf8')
+  assert.match(ripple, /\[data-ripple="self"\]/)
+  assert.match(ripple, /\[data-ripple="false"\]/)
+})
+
 test('built class helpers import nothing from the React side', buildCheck, () => {
   const dist = resolve(root, 'dist')
   const helpers = files(dist).filter((f) => f.endsWith('.classes.js'))

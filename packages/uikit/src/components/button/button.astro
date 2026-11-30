@@ -14,7 +14,6 @@ interface Props extends HTMLAttributes<'button'>, Omit<HTMLAttributes<'a'>, 'typ
   href?: string
 }
 
-// import Ripple from 'material-ripple-effects' // Commented out as this is React specific
 import { buttonClasses } from './button.classes.js'
 
 const {
@@ -33,13 +32,9 @@ const {
 
 const componentType = href ? 'a' : as
 
-// let onMouseDown: (e: MouseEvent) => void | undefined
-// if (ripple === true) {
-//   const rippleEffect = new Ripple()
-//   onMouseDown = (e: MouseEvent) => {
-//     rippleEffect.create(e, variant === 'filled' || variant === 'gradient' ? 'light' : 'dark')
-//   }
-// }
+// The script at the foot of this file gives every kit button on the page a
+// ripple. This attribute turns it off for one button.
+const rippleOff = ripple === false ? 'false' : undefined
 ---
 
 {
@@ -54,6 +49,7 @@ const componentType = href ? 'a' : as
         buttonClasses({ variant, size, intent, fullWidth }),
         className
       ]}
+      data-ripple={rippleOff}
       {...rest}
     >
       <slot />
@@ -70,9 +66,19 @@ const componentType = href ? 'a' : as
         buttonClasses({ variant, size, intent, fullWidth }),
         className
       ]}
+      data-ripple={rippleOff}
       {...rest}
     >
       <slot />
     </a>
   )
 }
+
+<script>
+  import { attachRipple } from '../../lib/ripple.js'
+
+  // One listener on the document covers every kit button on the page,
+  // including buttons added after load. Astro runs this script once per page
+  // however many buttons there are.
+  attachRipple(document)
+</script>
