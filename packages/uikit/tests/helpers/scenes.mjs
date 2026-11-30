@@ -232,7 +232,8 @@ export function sceneElements(kit) {
       h(k.Alert, null, 'plain'),
       h(k.Alert, { title: 'Title' }, 'titled'),
       h(k.Alert, { icon: false, close: false }, 'bare'),
-      // `noeffect` has no icon, and the component does not guard for that.
+      // `noeffect` has no icon. Its baseline was recorded with the icon off, when
+      // asking for one made the component throw; it renders the same either way now.
       ...each(intents, (intent) =>
         h(k.Alert, { key: intent, intent, icon: intent !== 'noeffect' }, intent)
       )

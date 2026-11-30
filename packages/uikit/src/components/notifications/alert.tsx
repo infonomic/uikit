@@ -47,7 +47,9 @@ export const Alert = function Alert({
   const [show, setShow] = useState(true)
   const [fade, setFade] = useState(false)
 
-  const Icon = alertIcons[intent as keyof typeof alertIcons]
+  // `noeffect` is neutral and has no status icon, so there may be none to render.
+  const Icon: (typeof alertIcons)[keyof typeof alertIcons] | undefined =
+    alertIcons[intent as keyof typeof alertIcons]
 
   const handleOnClose = (): void => {
     setFade(true)
@@ -67,7 +69,7 @@ export const Alert = function Alert({
       {title != null ? (
         <div className={alertClasses.withTitle}>
           <div className={alertClasses.header}>
-            {icon && <Icon className={alertClasses.icon} />}
+            {icon && Icon != null && <Icon className={alertClasses.icon} />}
             <div className={alertClasses.title}>
               <span>{title}</span>
             </div>
@@ -89,7 +91,7 @@ export const Alert = function Alert({
         </div>
       ) : (
         <>
-          {icon && <Icon className={alertClasses.icon} />}
+          {icon && Icon != null && <Icon className={alertClasses.icon} />}
           <div className={alertClasses.content}>{children}</div>
           {close === true && (
             <Button

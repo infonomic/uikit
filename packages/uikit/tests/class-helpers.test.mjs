@@ -281,6 +281,20 @@ test('rendered parts carry their parent hook and the disabled state', buildCheck
     assert.ok(!/data-disabled/.test(tagOf(render(enabled))), 'no data-disabled when enabled')
 })
 
+test('an Alert renders for every intent, with or without an icon for it', buildCheck, async () => {
+  const { createElement: h } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { Alert } = await import(pathToFileURL(resolve(src, '../dist/react.js')).href)
+  for (const intent of ['primary', 'secondary', 'noeffect', 'success', 'info', 'warning', 'danger'])
+    for (const title of [undefined, 'Title']) {
+      const html = renderToStaticMarkup(h(Alert, { intent, title }, 'message'))
+      assert.match(html, new RegExp(`infonomic-alert-${intent}\\b`), `${intent} renders`)
+      // `noeffect` is neutral and has no status icon; every other intent has one.
+      assert.equal(html.includes('infonomic-alert-icon'), intent !== 'noeffect', `${intent} icon`)
+      assert.ok(html.includes('infonomic-alert-close'), `${intent} keeps its close button`)
+    }
+})
+
 test('helper cases name parts that exist', () => {
   const names = helpers.map((file) => basename(file, '.classes.ts'))
   for (const label of Object.keys(helperCases))
