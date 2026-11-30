@@ -567,8 +567,10 @@ State: M0, M1 and M2 are committed on three stacked local branches,
 Nothing is pushed. M3 has not started. Branch M3 from
 `feat/plain-class-delivery`.
 
-**Open decision, to settle before writing any helper** (owner and reviewer):
-how the class helpers for the remaining 40 components are built.
+**Decided (owner, 2026-11-30): the generic factory, with an escape hatch.**
+The reviewer has not yet seen this decision; raise it at the first M3 handoff.
+The two options considered for building the class helpers of the remaining 40
+components were:
 
 - *Generic factory (recommended by the implementing agent).* One function
   builds a component's helpers from its contract and class map:
@@ -580,11 +582,17 @@ how the class helpers for the remaining 40 components are built.
   hand-written addition beside it.
 - *Hand-written helpers per component*, as Button and Modal have now.
 
-The factory would change the two unreleased M1 helpers for consistency:
+Escape hatch: a component the factory cannot express keeps a hand-written
+helper, or adds hand-written exports beside the factory's. It still exports its
+contract and raw class map, and the guards still apply to it.
+
+The factory changes the two unreleased M1 helpers for consistency:
 `buttonClasses({ ... })` becomes `buttonClasses.root({ ... })`, and
 `modalClasses.backdrop` becomes `modalClasses.backdrop()`. That revises an API
-the reviewer approved in M1, which is why it needs a decision. The fixture, the
-README examples and `tests/class-output.test.mjs` would change with it.
+the reviewer approved in M1. The fixture, the README examples and
+`tests/class-output.test.mjs` change with it. Do Button and Modal first, so the
+factory is proven on the two components that already have baselines and a
+four-consumer result.
 
 **Work in M3 either way**
 
