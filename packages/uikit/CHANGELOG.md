@@ -1,5 +1,12 @@
 # @infonomic/uikit
 
+## 7.1.0
+
+### Minor Changes
+
+- added a framework-neutral button ripple (`@infonomic/uikit/ripple`), an indeterminate **`Checkbox`** state and prop, and a disabled style for **`Dropdown`** items
+  fixed the **`Accordion`** close animation and the **`Tabs`** exit, and inlined the external-link icons
+
 ## 7.0.0
 
 ### Major Changes
