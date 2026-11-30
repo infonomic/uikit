@@ -20,6 +20,12 @@ export interface CheckboxProps {
   intent?: Intent
   reverse?: boolean
   checked?: boolean
+  /**
+   * Shows the mixed state: a dash in a filled box, and `aria-checked="mixed"`.
+   * For a parent checkbox when some, not all, of the boxes it stands for are
+   * ticked.
+   */
+  indeterminate?: boolean
   disabled?: boolean
   className?: string
   checkBoxClasses?: string

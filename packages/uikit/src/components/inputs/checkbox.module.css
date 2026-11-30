@@ -43,7 +43,9 @@
   }
 
   .checkbox[data-checked],
-  :global(.infonomic-checkbox)[data-checked] {
+  .checkbox[data-indeterminate],
+  :global(.infonomic-checkbox)[data-checked],
+  :global(.infonomic-checkbox)[data-indeterminate] {
     outline-color: var(--ring-color);
   }
 
@@ -95,6 +97,26 @@
   :global(.infonomic-checkbox-indicator)[data-unchecked] :global(.infonomic-checkbox-icon) {
     opacity: 0;
     transform: scale(0.8);
+  }
+
+  /*
+   * Indeterminate: some, not all, of the boxes a parent stands for are ticked.
+   * The box is filled as when checked and shows a dash, drawn here so that no
+   * second icon is needed in the markup. The check mark stays hidden.
+   */
+  .indicator[data-indeterminate],
+  :global(.infonomic-checkbox-indicator)[data-indeterminate] {
+    position: relative;
+  }
+
+  .indicator[data-indeterminate]::before,
+  :global(.infonomic-checkbox-indicator)[data-indeterminate]::before {
+    content: "";
+    position: absolute;
+    width: 55%;
+    height: 2px;
+    border-radius: 1px;
+    background-color: var(--checkbox-icon-color);
   }
 
   .label,
@@ -170,7 +192,9 @@
   }
 
   .outlined[data-checked],
-  :global(.infonomic-checkbox-outlined)[data-checked] {
+  .outlined[data-indeterminate],
+  :global(.infonomic-checkbox-outlined)[data-checked],
+  :global(.infonomic-checkbox-outlined)[data-indeterminate] {
     --ring-color: var(--checkbox-variant-outline-ring-color);
     background-color: var(--checkbox-variant-outlined);
   }
@@ -182,7 +206,9 @@
   }
 
   .filled[data-checked],
-  :global(.infonomic-checkbox-filled)[data-checked] {
+  .filled[data-indeterminate],
+  :global(.infonomic-checkbox-filled)[data-checked],
+  :global(.infonomic-checkbox-filled)[data-indeterminate] {
     --ring-color: var(--checkbox-variant-outline-ring-color);
   }
 

@@ -71,6 +71,17 @@
     color: var(--surface-item-text-hover);
   }
 
+  /*
+   * A disabled item is dimmed and takes no pointer. A keyboard highlight still
+   * shows on it, dimmed, so focus is never invisible where the behaviour layer
+   * lets focus reach a disabled item.
+   */
+  .dropdown-item[data-disabled],
+  :global(.infonomic-dropdown-item)[data-disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
   .dropdown-separator,
   :global(.infonomic-dropdown-separator) {
     width: 90%;
