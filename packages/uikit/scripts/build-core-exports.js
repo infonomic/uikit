@@ -1,8 +1,10 @@
 /**
- * Builds the framework-neutral entries from every `*.classes.ts` in src:
+ * Builds the framework-neutral entries:
  *
- *   dist/classes/<name>.js|.d.ts   re-exports the component's class helpers
- *   dist/css/<name>.css            the component's compiled stylesheet
+ *   dist/css/<name>.css            the compiled stylesheet of every component
+ *                                  that has a `*.contract.ts`
+ *   dist/classes/<name>.js|.d.ts   re-exports the class helpers of every
+ *                                  component that has a `*.classes.ts`
  *   <module>.module.css.d.ts       exact keys for the component's class map,
  *   <module>.module.d.css.ts       under both names TypeScript may look for
  *
@@ -26,11 +28,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const src = join(root, 'src')
 const dist = join(root, 'dist')
 
-const find = (dir) =>
+const find = (dir, suffix) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)
-    if (entry.isDirectory()) return find(path)
-    return entry.name.endsWith('.classes.ts') ? [path] : []
+    if (entry.isDirectory()) return find(path, suffix)
+    return entry.name.endsWith(suffix) ? [path] : []
   })
 
 const fail = (message) => {
@@ -53,8 +55,21 @@ for (const dir of ['classes', 'css']) {
   mkdirSync(join(dist, dir), { recursive: true })
 }
 
+// A stylesheet entry for every component that has a contract, whether or not
+// it has class helpers yet: plain-class users need only the CSS.
+const sheets = new Map()
+for (const file of find(src, '.contract.ts').sort()) {
+  const name = basename(file, '.contract.ts')
+  const dir = relative(src, dirname(file)).replace(/\\/g, '/')
+  if (sheets.has(name)) fail(`two components are named "${name}": ${sheets.get(name)} and ${dir}`)
+  sheets.set(name, dir)
+  const css = join(dist, dir, `${name}_module.css`)
+  if (!existsSync(css)) fail(`${relative(root, css)} is missing; run rslib build first`)
+  copyFileSync(css, join(dist, 'css', `${name}.css`))
+}
+
 const seen = new Map()
-for (const file of find(src).sort()) {
+for (const file of find(src, '.classes.ts').sort()) {
   const name = basename(file, '.classes.ts')
   const dir = relative(src, dirname(file)).replace(/\\/g, '/')
   if (seen.has(name)) fail(`two components are named "${name}": ${seen.get(name)} and ${dir}`)
@@ -69,7 +84,6 @@ for (const file of find(src).sort()) {
   const target = `../${dir}/${name}.classes.js`
   writeFileSync(join(dist, 'classes', `${name}.js`), `export * from '${target}'\n`)
   writeFileSync(join(dist, 'classes', `${name}.d.ts`), `export * from '${target}'\n`)
-  copyFileSync(css, join(dist, 'css', `${name}.css`))
 
   const keys = await readKeys(map)
   const members = keys.map((key) => `  readonly ${JSON.stringify(key)}: string`).join('\n')
@@ -81,4 +95,6 @@ for (const file of find(src).sort()) {
   writeFileSync(join(dist, dir, `${name}.module.d.css.ts`), declaration)
 }
 
-console.log(`✅ ${seen.size} component entries: ${[...seen.keys()].join(', ')}`)
+console.log(
+  `✅ ${sheets.size} stylesheet entries; ${seen.size} class entries: ${[...seen.keys()].join(', ')}`
+)
