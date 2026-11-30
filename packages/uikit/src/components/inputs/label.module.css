@@ -15,7 +15,7 @@
   :global(.infonomic-label) {
     display: block;
     font-weight: 500;
-    color: var(--text);
+    color: var(--label-color, var(--text));
   }
 
   .required,

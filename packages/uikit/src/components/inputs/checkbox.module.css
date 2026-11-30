@@ -102,7 +102,7 @@
     margin-left: 0.25rem;
     cursor: pointer;
     font-weight: 500;
-    color: var(--label-color);
+    color: var(--label-color, var(--text));
   }
 
   .checkbox[data-disabled] ~ .label,
@@ -111,7 +111,7 @@
   }
 
   .errorText,
-  :global(.infonomic-dropdown-error-text) {
+  :global(.infonomic-checkbox-error-text) {
     margin-top: 0.25rem;
     font-size: 0.875rem;
     color: red;

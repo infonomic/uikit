@@ -101,7 +101,7 @@
     border-bottom: 1px solid var(--input-variant-underlined-border);
     border-radius: 0;
     gap: var(--gap-1);
-    background-color: var(--input-variant-underlined);
+    background-color: var(--input-variant-underlined, transparent);
   }
 
   .underlined.sm,
@@ -254,15 +254,18 @@
     max-width: var(--available-width);
   }
 
-  .popup-sm {
+  .popup-sm,
+  :global(.infonomic-autocomplete-popup-sm) {
     padding: 4px;
   }
 
-  .popup-md {
+  .popup-md,
+  :global(.infonomic-autocomplete-popup-md) {
     padding: 6px;
   }
 
-  .popup-lg {
+  .popup-lg,
+  :global(.infonomic-autocomplete-popup-lg) {
     padding: 8px;
   }
 
@@ -319,7 +322,8 @@
 
   /* ── Size-scoped items ── */
 
-  .popup-sm .autocomplete-item {
+  .popup-sm .autocomplete-item,
+  :global(.infonomic-autocomplete-popup-sm) :global(.infonomic-autocomplete-item) {
     font-size: 0.75rem;
     padding-block: 0.375rem;
     padding-left: 0.5rem;
@@ -327,11 +331,13 @@
     border-radius: 4px;
   }
 
-  .popup-md .autocomplete-item {
+  .popup-md .autocomplete-item,
+  :global(.infonomic-autocomplete-popup-md) :global(.infonomic-autocomplete-item) {
     font-size: 0.875rem;
   }
 
-  .popup-lg .autocomplete-item {
+  .popup-lg .autocomplete-item,
+  :global(.infonomic-autocomplete-popup-lg) :global(.infonomic-autocomplete-item) {
     font-size: 1.125rem;
     padding-block: 0.625rem;
     padding-left: 1rem;

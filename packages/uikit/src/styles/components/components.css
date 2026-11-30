@@ -10,7 +10,5 @@
   infonomic-utilities,
   utilities;
 
-/* @import "./scroll-to-top.css"; */
 @import "./hamburger.css";
-/* @import "./loaders.css"; */
 @import "./fade-in-lift.css";

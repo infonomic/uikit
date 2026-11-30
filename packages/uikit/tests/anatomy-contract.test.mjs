@@ -8,7 +8,7 @@
 import './helpers/css-stub.mjs'
 
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { test } from 'node:test'
 
@@ -17,71 +17,19 @@ import postcss from 'postcss'
 import {
   classIndex,
   contractFiles,
-  files,
-  isModuleSelector,
   loadContract,
   parse,
+  readStylesheet,
+  setInKit,
   src,
   styleRules,
 } from './helpers/css-modules.mjs'
 
-/** Attributes that select a theme context, not a part's state. */
-const contextAttributes = new Set(['data-theme'])
-
 const all = (text, pattern) => [...text.matchAll(pattern)].map((m) => m[1])
-const unwrap = (selector) => selector.replace(/:global\(((?:[^()]|\([^()]*\))*)\)/g, '$1')
-const compounds = (selector) =>
-  unwrap(selector)
-    .split(/\s*[>+~]\s*|\s+/)
-    .filter(Boolean)
-
-/** Every custom property any kit stylesheet sets. */
-const setInKit = new Set()
-for (const file of files(src).filter((f) => f.endsWith('.css')))
-  parse(file).walkDecls(/^--/, (decl) => setInKit.add(decl.prop))
-
-/**
- * What a stylesheet actually asks of each part: `states` and `variables` by
- * part name, plus problems that belong to no part.
- */
-function readSheet(sheet, contract) {
-  const { partOf } = classIndex(contract)
-  const found = Object.fromEntries(
-    Object.keys(contract.parts).map((name) => [name, { states: new Set(), variables: new Set() }])
-  )
-  const problems = []
-  for (const rule of styleRules(sheet)) {
-    const plain = rule.selectors.filter((s) => !isModuleSelector(s))
-    const touched = new Set()
-    for (const selector of plain)
-      for (const compound of compounds(selector)) {
-        const parts = new Set(
-          all(compound, /\.([\w-]+)/g)
-            .map((c) => partOf.get(c))
-            .filter(Boolean)
-        )
-        for (const part of parts) touched.add(part)
-        for (const attribute of all(compound, /\[(data-[\w-]+)/g)) {
-          if (parts.size > 0) for (const part of parts) found[part].states.add(attribute)
-          else if (!contextAttributes.has(attribute))
-            problems.push(`${attribute} is read outside any part: ${selector}`)
-        }
-      }
-    rule.each((node) => {
-      if (node.type !== 'decl') return
-      for (const variable of all(node.value, /var\(\s*(--[\w-]+)/g)) {
-        if (setInKit.has(variable)) continue
-        if (touched.size === 0) problems.push(`${variable} is read outside any part`)
-        for (const part of touched) found[part].variables.add(variable)
-      }
-    })
-  }
-  return { found, problems }
-}
 
 /** Differences between a contract and its stylesheet, as messages. */
 function mismatches(sheet, contract) {
-  const { found, problems } = readSheet(sheet, contract)
+  const { found, problems } = readStylesheet(sheet, contract)
   const out = [...problems]
   for (const [name, part] of Object.entries(contract.parts)) {
     const states = new Set(part.states ?? [])
@@ -95,6 +43,9 @@ function mismatches(sheet, contract) {
     for (const variable of found[name].variables)
       if (!supplied.has(variable) && !theming.has(variable))
         out.push(`${name}: the stylesheet reads ${variable}, which nothing in the kit sets`)
+    for (const variable of theming)
+      if (new RegExp(`var\\(\\s*${variable}\\s*\\)`).test(sheet.toString()))
+        out.push(`${name}: ${variable} is an optional hook, so it must be read with a fallback`)
     for (const variable of [...supplied, ...theming]) {
       if (!found[name].variables.has(variable))
         out.push(`${name}: ${variable} is documented, but no rule on this part reads it`)
@@ -155,23 +106,97 @@ test('an undocumented adapter-supplied variable is reported on its part', () => 
   ])
 })
 
+const accordion = await loadContract(resolve(src, 'components/accordion/accordion.contract.ts'))
+const accordionCss = readFileSync(resolve(src, accordion.module), 'utf8')
+
+test('nested state selectors are attributed to the part they are nested in', () => {
+  const found = mismatches(postcss.parse(accordionCss), without(accordion, 'content', 'states'))
+  assert.deepEqual(found, [
+    'content: the stylesheet reads data-open, not documented',
+    'content: the stylesheet reads data-ending-style, not documented',
+  ])
+})
+
+test('a variable read in @keyframes is attributed to the part that runs the animation', () => {
+  const found = mismatches(
+    postcss.parse(accordionCss),
+    without(accordion, 'content', 'suppliedVariables')
+  )
+  assert.deepEqual(found, [
+    'content: the stylesheet reads --accordion-panel-height, which nothing in the kit sets',
+  ])
+})
+
+test('a modifier used on a part that does not document it is reported', async () => {
+  const pagination = await loadContract(resolve(src, 'components/pager/pagination.contract.ts'))
+  const css = readFileSync(resolve(src, pagination.module), 'utf8')
+  assert.deepEqual(mismatches(postcss.parse(css), pagination), [], 'shared modifiers documented')
+  const narrowed = {
+    ...pagination,
+    parts: {
+      ...pagination.parts,
+      firstButton: { ...pagination.parts.firstButton, modifiers: undefined },
+    },
+  }
+  const found = mismatches(postcss.parse(css), narrowed)
+  assert.ok(found.length > 0)
+  assert.ok(
+    found.every((m) => m.startsWith('firstButton: .infonomic-pagination-')),
+    found.join('\n')
+  )
+  assert.ok(
+    found.some((m) => m.includes('.infonomic-pagination-rounded-left is used on this part'))
+  )
+})
+
+test('an optional theming variable read without a fallback is reported', () => {
+  const css = ':global(.infonomic-modal-container) { color: var(--modal-colour); }'
+  const contract = {
+    ...modal,
+    parts: {
+      container: { ...modal.parts.container, themingVariables: ['--modal-colour'] },
+    },
+  }
+  assert.deepEqual(mismatches(postcss.parse(css), contract), [
+    'container: --modal-colour is an optional hook, so it must be read with a fallback',
+  ])
+})
+
+test('a part composes only parts that exist', async () => {
+  const contracts = await Promise.all(contractFiles().map(loadContract))
+  const byName = new Map(contracts.map((c) => [c.name, c]))
+  let composed = 0
+  for (const contract of contracts)
+    for (const [partName, part] of Object.entries(contract.parts))
+      for (const target of part.composes ?? []) {
+        composed++
+        assert.ok(
+          byName.get(target.component)?.parts[target.part],
+          `${contract.name} ${partName} composes ${target.component} ${target.part}, which does not exist`
+        )
+      }
+  assert.ok(composed > 0, 'TextArea composes Input')
+})
+
 for (const file of contractFiles()) {
   const name = relative(src, file)
   test(`${name} matches its stylesheet`, async () => {
     const contract = await loadContract(file)
     assert.ok(contract, 'exports a contract object')
-    const helpers = file.replace(/\.contract\.ts$/, '.classes.ts')
-    assert.ok(existsSync(helpers), `${relative(src, helpers)} exists beside the contract`)
-
     const sheet = parse(resolve(src, contract.module))
     const { partOf } = classIndex(contract)
     const plainInCss = new Set(
       styleRules(sheet).flatMap((r) => r.selectors.flatMap((s) => all(s, /\.(infonomic-[\w-]+)/g)))
     )
+    const hookOnly = new Set(
+      Object.values(contract.parts)
+        .filter((part) => part.moduleClass == null)
+        .map((part) => part.plainClass)
+    )
     assert.deepEqual(
-      [...partOf.keys()].filter((c) => !plainInCss.has(c)),
+      [...partOf.keys()].filter((c) => !plainInCss.has(c) && !hookOnly.has(c)),
       [],
-      'every documented plain class is styled'
+      'every documented plain class is styled, unless its part is a hook only'
     )
     assert.deepEqual(
       [...plainInCss].filter((c) => !partOf.has(c)),

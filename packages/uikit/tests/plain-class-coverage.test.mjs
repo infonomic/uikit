@@ -13,7 +13,7 @@ import './helpers/css-stub.mjs'
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { basename, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 
 import postcss from 'postcss'
@@ -22,10 +22,13 @@ import {
   canonical,
   classIndex,
   contractFiles,
+  files,
   isModuleSelector,
   loadContract,
   plainClassGaps,
+  root,
   src,
+  strayPlainSelectors,
 } from './helpers/css-modules.mjs'
 
 /** Module-only selectors that are allowed, each with a reason. */
@@ -90,10 +93,83 @@ test('a module class the contract does not document is reported', () => {
   assert.ok(gaps[0].includes('no plain class documented for .mystery'))
 })
 
+test('a plain selector that uses an undocumented class is reported', () => {
+  const toast =
+    '.viewport.top-right .root, :global(.infonomic-toast-viewport.top-right .infonomic-toast-root) { opacity: 0 }'
+  const contract = {
+    module: 'toast',
+    parts: {
+      viewport: {
+        plainClass: 'infonomic-toast-viewport',
+        moduleClass: 'viewport',
+        modifiers: { position: { 'top-right': 'infonomic-toast-top-right' } },
+      },
+      root: { plainClass: 'infonomic-toast-root', moduleClass: 'root' },
+    },
+  }
+  const stray = strayPlainSelectors(postcss.parse(toast), contract)
+  assert.equal(stray.length, 1)
+  assert.match(stray[0].selector, /infonomic-toast-viewport\.top-right/)
+})
+
 for (const file of contractFiles()) {
   const contract = await loadContract(file)
   test(`${contract.module}: every module rule has its documented plain-class selector`, () => {
     const gaps = gapsIn(read(contract.module), contract)
     assert.deepEqual(gaps, [], `in ${relative(src, file)}:\n${gaps.join('\n')}`)
   })
+  test(`${contract.module}: every plain-class selector has a module counterpart`, () => {
+    const stray = strayPlainSelectors(postcss.parse(read(contract.module)), contract).map(
+      (s) => `${contract.module}:${s.line}  ${s.selector}`
+    )
+    assert.deepEqual(
+      stray,
+      [],
+      `plain selectors that match no module selector:\n${stray.join('\n')}`
+    )
+  })
 }
+
+const buildCheck = { skip: process.env.CSS_BUILD_CHECK !== '1' }
+
+/** Modules that cannot be used from hand-written markup, and so have no contract. */
+const reactOnly = ['components/inputs/calendar.module.css', 'icons/icons.module.css']
+
+test('every module has a contract, apart from the documented React-only ones', async () => {
+  const documented = new Set()
+  for (const file of contractFiles()) documented.add((await loadContract(file)).module)
+  const modules = files(src)
+    .filter((f) => f.endsWith('.module.css'))
+    .map((f) => relative(src, f))
+  assert.deepEqual(
+    modules.filter((m) => !documented.has(m)).sort(),
+    reactOnly,
+    'modules without a contract'
+  )
+})
+
+test('the bundle and the per-component stylesheets cover every contract', buildCheck, async () => {
+  const { excluded, included } = await import('../scripts/task-merge-vanilla-components-css.js')
+  assert.deepEqual(
+    Object.keys(excluded).sort(),
+    reactOnly.map((m) => m.replace('.module.css', '_module.css')),
+    'the bundle excludes exactly the React-only modules'
+  )
+  const bundle = readFileSync(resolve(root, 'dist/styles/components-vanilla.css'), 'utf8')
+  for (const file of contractFiles()) {
+    const contract = await loadContract(file)
+    assert.ok(
+      included().includes(contract.module.replace('.module.css', '_module.css')),
+      `${contract.module} is in the bundle`
+    )
+    const single = readFileSync(
+      resolve(root, 'dist/css', `${basename(file, '.contract.ts')}.css`),
+      'utf8'
+    )
+    for (const part of Object.values(contract.parts)) {
+      if (part.moduleClass == null) continue
+      assert.ok(bundle.includes(`.${part.plainClass}`), `bundle styles .${part.plainClass}`)
+      assert.ok(single.includes(`.${part.plainClass}`), `css/ entry styles .${part.plainClass}`)
+    }
+  }
+})
