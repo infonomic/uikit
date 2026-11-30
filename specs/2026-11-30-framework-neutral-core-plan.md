@@ -1029,6 +1029,97 @@ clean.
 - Earlier entries still apply: the two renamed hooks and the `infonomic-chip-text`
   fix (M2), the table footer and the directional button arrow (above).
 
+### M3 close-out: part descriptions and the four-consumer matrix (2026-11-30)
+
+Uncommitted, for review.
+
+**Part descriptions**: the 159 parts that had none now say what the part is
+and, where there is one, the Base UI part it corresponds to. A test fails if
+any part of any contract lacks a description. Claims about states and layout
+were checked against each stylesheet and component; twelve first drafts that
+the source did not support were corrected.
+
+**Astro help and error text take the field's size** (found by the matrix
+below). Astro `HelpText` and `ErrorText` had no size, so under a small Astro
+`Input` the help text was 14px where React's is 13.6px. Both have a `size`
+option now, and Astro `Input` and `Checkbox` pass theirs, as the React
+components do.
+
+**Four-consumer matrix** (hand-run; scratchpad copies of the three demo apps
+and the Effect fixture, each installed in isolation from one freshly packed
+tarball; Chrome through Playwright; development server and production build;
+light and dark)
+
+Each consumer got a page with a Button, a second Button carrying a utility
+class, a small Input with label and help text, a danger Badge, a Checkbox and
+an open Modal; host rules in `@layer overrides` on five plain hooks; and one
+rule in `@layer utilities`.
+
+| Consumer | How the page is built |
+|---|---|
+| React | kit `Button`, `Input`, `Badge`, `Checkbox`, `Modal`; Tailwind present |
+| Astro | kit `Button`, `Input`, `Checkbox`; hand-written Badge and Modal markup with `css/badge.css` and `css/modal.css` imported |
+| HTML | hand-written markup throughout, `./components.css` |
+| Effect UI | `@effect/ui-kit` Button and Dialog through the fixture's wrappers; the rest built from `inputClasses`, `labelClasses`, `helpTextClasses`, `badgeClasses` and `checkboxClasses` |
+
+28 readings a consumer, in two themes, in two builds. **All four consumers
+gave the same value for every reading in every combination**, and the
+development and production results are identical:
+
+| Reading | Value (light) |
+|---|---|
+| Button hooks | `infonomic-button`, `-filled`, `-md`, `-primary` |
+| Button fill, text colour, min-height | primary fill, white, 38px |
+| Button radius under the `overrides` rule | 0px |
+| Radius with the utility on the same element | pill: the utility wins |
+| Small input min-height, border colour | 32px, primary |
+| Label hooks | `infonomic-label`, `infonomic-label-sm`, `infonomic-input-label` |
+| Label font size | 14px |
+| Help text hooks | `infonomic-help-text`, `infonomic-help-text-sm`, `infonomic-input-help-text` |
+| Help text font size, colour | 13.6px, muted |
+| Help text letter-spacing under the `overrides` rule | 3px |
+| Badge fill; letter-spacing under the `overrides` rule | danger; 2px |
+| Checkbox label font size; letter-spacing under the `overrides` rule | 16px; 1px |
+| Modal parts found by plain hook | 6 of 6 |
+| Backdrop position; background under the `overrides` rule | fixed; the override colour |
+| Wrapper display; container surface and radius | flex; surface colour, 8px |
+| Backdrop opacity open, with `data-starting-style`, after removing it | 1, 0, 1 |
+| Class tokens reading `undefined`, `null` or `false` on the page | 0 |
+
+The dark pass gave different surface, border and muted colours from the light
+pass, so the theme did switch. No page errors in any run.
+
+Effect UI fixture: type-checks under both resolutions with the five extra
+helper imports; production bundle 233 kB of JavaScript with no React or Base UI
+code (same six search terms as in M1, none found).
+
+Limits of this run:
+
+- The first pass showed the Astro page's hand-written Badge and Modal
+  unstyled. That was the page, not the kit: Astro loads a stylesheet only for
+  the components a page imports, so hand-written markup needs the `css/`
+  entries. With them imported the readings matched.
+- The utility check used Tailwind in React and a hand-written rule in
+  `@layer utilities` elsewhere, as in M1.
+- The modal transition was read as settled opacity with the attribute set and
+  removed, not sampled mid-transition.
+- The scratchpad installs used the pnpm on PATH, not a pinned copy.
+
+State: 269 tests with the build checks, all passing; `typecheck` and `lint`
+clean.
+
+**Description corrections after the close-out review**: four parts, wording
+only. DatePicker's container is not the popup's anchor (a one-pixel
+`Popover.Trigger` beneath the field is), and its footer buttons are Today,
+Cancel and Select, with Clear in the field's adornment; CopyButton's container
+is an inline-block wrapper and the button is the tooltip's trigger and anchor;
+Toast's `action` is an optional layout row that an adapter puts
+`Toast.Action` inside, not the action itself; Card's `card-hover` changes the
+background colour and does not lift the card. The reviewer also checked all
+twelve Astro combinations of Input and Checkbox, help and error text, and the
+three sizes against a fresh tarball. M3 is complete: 269 tests with the build
+checks.
+
 ## Noted for later (base scales)
 
 - `button.module.css`: hard-coded min-heights, font sizes and paddings per size.
