@@ -1,7 +1,7 @@
 # Behaviour-layer independence fixes for `@infonomic/uikit`
 
 Date: 2026-11-30
-Status: Revised after two reviews. The first group (§3, §5.2, §6.1, §6.2, §8.1, §8.6, §8.7) is implemented and reviewed, on `fix/behaviour-layer-patch`, for release in 7.1.0; §12 records the checks. The remaining items are open, each with the correction it needs before work starts.
+Status: Revised after two reviews. The first group (§3, §5.2, §6.1, §6.2, §8.1, §8.6, §8.7) is implemented and reviewed, on `fix/behaviour-layer-patch`, for release in 7.1.0; §12 records the checks. The ripple export (§7.3) is implemented and reviewed on the same branch, for the same release; §13 records its checks. The remaining items are open, each with the correction it needs before work starts.
 Applies to: `packages/uikit` (stylesheets, contracts, class helpers, README), `fixtures/effect-ui`
 Builds on: `specs/2026-11-30-framework-neutral-core-spec.md` (in force, released in 7.0.0)
 Sibling plan: none. The work so far was small enough to record here.
@@ -272,35 +272,53 @@ Effect's `style()` takes an object, and
 against the host's installed dependencies. The host can delete its `styleOf`
 serialiser today. No new export is needed.
 
-### 7.3 The button ripple is wired only into the React Button. Open, design first
+### 7.3 The button ripple is wired only into the React Button. Done
 
-- **Evidence:** `src/lib/ripple.ts` has no React in it, and the build emits
-  `dist/lib/ripple.js`, but `exports` has no entry for it. The Astro button has
-  the ripple commented out. The ripple also writes `position` and `overflow`
-  inline on the button, removes its circle on a 500ms timer, and runs under
+- **Evidence:** `src/lib/ripple.ts` had no React in it, and the build emitted
+  `dist/lib/ripple.js`, but `exports` had no entry for it. The Astro button had
+  the ripple commented out. The ripple also overwrote `position` inline on the
+  button, removed its circle on a 500ms timer, and ran under
   `prefers-reduced-motion: reduce`.
-- **Change:** a framework-neutral entry, such as `@infonomic/uikit/ripple`, with
-  the `Ripple` class and `attachRipple(root)`: one `pointerdown` listener that
-  ripples the nearest `.infonomic-button`. Light for filled and gradient, dark
-  otherwise. It skips disabled buttons, non-main pointer buttons,
-  `data-ripple="false"` and reduced motion, and removes the circle when its
-  animation finishes. The Astro button uses it. The entry joins the React-free
-  import guard.
-- **To settle before implementing:**
-  - **One ripple per press.** The React Button has its own `onMouseDown`
-    ripple. On a page with both (an Astro page with a React island), a
-    delegated listener would add a second. The design must rule that out.
-  - **`position` and `overflow` stay in the script.** The draft moved them to
-    `.infonomic-button` in the stylesheet. There, `position: relative` would
-    override a host rule in the `components` layer that positions a kit
-    button, and `overflow: hidden` would clip anything a host hangs outside
-    one. Set them only on a button that ripples, as now.
-  - **`Ripple.create` takes the element.** It reads `event.currentTarget`,
-    which is the document under a delegated listener.
-- **Verify:** exactly one ripple per press, including after a component
-  remounts and on a mixed React and Astro page; none for `ripple={false}`,
-  `data-ripple="false"`, a disabled button, or reduced motion; no `span` left
-  behind after a burst of presses; the React ripple looks as before.
+- **Change made:**
+  - **Entry:** `@infonomic/uikit/ripple` exports the `Ripple` class and
+    `attachRipple(root)`. It imports nothing, and a build check holds it to
+    that.
+  - **`attachRipple(root)`:** one `pointerdown` listener on `root` ripples the
+    nearest `.infonomic-button`: light on filled and gradient, dark on the
+    others. It returns a function that detaches. Attaching to the same root
+    twice still draws one ripple, and the listener stays until every caller
+    has detached.
+  - **Skips:** a disabled button (`disabled`, `data-disabled`,
+    `aria-disabled="true"`), any mouse button but the main one, reduced
+    motion, and `data-ripple="false"` on the button or an ancestor. The rules
+    are one exported function, `canRipple`, which `Ripple.create` calls, so
+    the React Button's own ripple follows them too.
+  - **One answer per press across roots:** a press that reaches two attached
+    roots (a container inside an attached document, as on an Astro page)
+    draws one ripple. Each attachment still detaches on its own.
+  - **Other windows:** the code takes the document, `getComputedStyle` and
+    `matchMedia` from the element it is given, and does not use
+    `instanceof Element`, so an iframe's document can be attached from its
+    parent.
+  - **One ripple per press:** the React Button keeps its own ripple and renders
+    `data-ripple="self"`, which the shared listener skips. With
+    `ripple={false}` it renders `data-ripple="false"`.
+  - **`Ripple.create(event, color, target?)`:** takes the element to draw in,
+    since `currentTarget` is the root under a delegated listener. The React
+    call is unchanged.
+  - **Inline styles stay in the script,** set only on a button that ripples.
+    `position: relative` is now set only when the button is not already
+    positioned, so an absolutely placed button no longer jumps on its first
+    press.
+  - **Cleanup:** the circle is removed when its animation finishes or is
+    cancelled.
+  - **Astro:** the Button attaches the listener to the document from a script,
+    and `ripple={false}` renders `data-ripple="false"`.
+  - **README:** a "Button ripple" section under "Using the kit with other
+    frameworks".
+- **Changed for React:** no ripple under reduced motion, and positioned buttons
+  keep their position. Every React Button now carries a `data-ripple`
+  attribute.
 
 ## 8. Contract and documentation gaps
 
@@ -356,6 +374,10 @@ In `hello-effect` (outside this repo), for whoever upgrades it.
 | 6.2 | `[data-disabled]` dropdown item style | `src/pages/kit/demos/dropdown-demo.css` |
 | 8.7 | None to remove: `test.server.deps.inline` stays, and is now documented | `vite.config.ts` |
 
+**Add once the ripple is released:** `attachRipple(document)`, imported from
+`@infonomic/uikit/ripple`, in `src/main.ts`. One call covers every kit button
+on the site.
+
 **Still needed, until the open items ship:**
 
 | Item | Workaround | Where |
@@ -378,8 +400,10 @@ mapping in `src/components/ui/modal.ts` stays (§4.1).
   checkbox shows a dash, and a disabled dropdown item is dimmed. The reviewer
   recommends 7.1.0, since the release adds a public prop; the contract's
   `states` also changed for four parts.
+- **Ripple (implemented and reviewed):** §7.3. A new export,
+  `@infonomic/uikit/ripple`, so it belongs in the same 7.1.0.
 - **Later, each after its correction above:** §4.1, §4.2, §4.3, §6.3, §6.4,
-  §7.1, §7.3, §8.2 to §8.5 (a minor), and §5.1 (needs an upgrade note).
+  §7.1, §8.2 to §8.5 (a minor), and §5.1 (needs an upgrade note).
 - **Dropped:** §4.4, §7.2. **Deferred:** §6.5.
 
 ## 12. Results for the first group
@@ -436,3 +460,76 @@ swapped in and the §3.1, §3.2, §6.1 and §6.2 workarounds removed):
 icon decodes in the light theme; keyboard focus visibly highlights the dimmed
 disabled dropdown item, so the dimmed highlight stays; an accordion close that
 is interrupted reopens fully, in React and in Effect.
+
+## 13. Results for the ripple (§7.3)
+
+Recorded 2026-11-30, on `fix/behaviour-layer-patch`.
+
+**Automated.** Kit build, `typecheck` and `lint` pass. 274 tests pass with the
+build checks. Two are new: the `./ripple` entry is exported, built and imports
+nothing; and the React Button's marker matches the one the shared listener
+skips.
+
+**Browser** (Chrome through Playwright; ripples counted as `span.ripple`
+elements added per press, with the element under the pointer confirmed first):
+
+- **React alone** (Storybook): a filled button gives one light ripple, an
+  outlined one gives one dark ripple.
+- **React with the shared listener attached twice to the document:** still one
+  ripple per press on a React button. A React button with `ripple={false}`
+  gives none, with the listener attached or not.
+- **Plain buttons on the same page:** filled and gradient give one light ripple;
+  outlined gives one dark; a press on a `<span>` inside a text link button
+  ripples the button. None for: a `data-disabled` button, `data-ripple="false"`
+  on the button, the same on an ancestor, the right mouse button, and an
+  element that is not a kit button. A natively disabled button takes no
+  pointer at all.
+- **Position:** an absolutely positioned button ripples and stays
+  `position: absolute`. A static one gets `position: relative; overflow: hidden`
+  inline, and one that never ripples gets no inline style.
+- **Cleanup:** no `span.ripple` is left 800ms after a burst of eight presses.
+- **Detach:** with one of two attachments removed, one ripple; with both
+  removed, none on plain buttons, and React buttons still ripple on their own.
+- **Reduced motion:** no ripple on a React button or a plain one.
+- **Effect** (scratch copy of `hello-effect` at `1b89db4`, with
+  `attachRipple(document)` added to `src/main.ts`): filled gives a light
+  ripple, outlined and text give dark, and nothing is left after a burst.
+- **Astro** (demo app, `/components`): each of the four Astro buttons pressed
+  gives exactly one ripple, light on filled and dark on outlined, so the
+  component's script attaches once for the page.
+
+**Review fixes.** A review of the first version reproduced three faults in
+Chrome, all in event handling. Each is fixed and covered:
+
+- **React bypassed the skip rules.** The React Button called `Ripple.create`
+  directly, past the checks in the shared listener. The checks moved into
+  `canRipple`, which `create` calls. In Chrome after the fix, a React Button
+  draws 0 ripples for the right mouse button, with `aria-disabled="true"`, and
+  inside `data-ripple="false"`, and 1 for an ordinary press.
+- **Overlapping roots drew two ripples.** Each press is now answered once. In
+  Chrome: with the document and a container both attached, 1 ripple; after
+  detaching the container, 1; after detaching both, 0, while a React Button
+  still draws its own.
+- **An iframe's document did nothing.** In Chrome: attached from the parent,
+  a button in the iframe draws 1 ripple, one with `data-ripple="false"` draws
+  0, and after detaching, 0.
+
+`tests/ripple.test.mjs` is the regression test: 22 cases against a small
+stand-in for the DOM that defines no globals, so every element in it is
+foreign in the way an iframe's is. It runs each skip rule down both paths (the
+shared listener and a button that makes its own ripple), overlapping and
+repeated attachments with independent detach, a second window with different
+settings, positioning and cleanup. Removing the once-per-press check fails the
+overlap case, and moving the rules back out of `create` fails the React cases.
+The suite is now 296 tests.
+
+Also checked in Chrome: an emulated touch tap on a plain kit button draws one
+ripple.
+
+**Reviewer's pass.** The reviewer rebuilt the kit, reran the 296 tests and
+repeated the three cases in Chrome with the same results. An emulated pen
+drew one ripple each on a plain button and a React button.
+
+**Follow-up:** a hydrated React island inside an Astro page has not been
+checked. The mixed case passes in Storybook, where React buttons and the
+shared listener share a page.
