@@ -418,6 +418,148 @@ resolutions and builds from the refreshed tarball.
 7. Extend the class-output baseline and tests.
 8. Build; run `test`, `test:css-build`, `typecheck`, `lint`.
 
+### M2 (2026-11-30, branch `feat/plain-class-delivery`, stacked on M1)
+
+**Guards, following the M1 review**
+
+- Accordion was done first, as the reviewer suggested. It needed two additions,
+  each with a regression test: CSS nesting is resolved before selectors are
+  compared (`&[data-open]` inside `.content, :global(...)`), and a variable read
+  inside `@keyframes` is charged to the part whose rule runs that animation.
+- A contract no longer needs a `.classes.ts` beside it; the build script requires
+  one only for a published `classes/` entry. `description` became optional and
+  `moduleClass` optional for a part that is a hook only (Accordion's root).
+- New reverse check: a plain selector must correspond to a module selector in
+  its rule. This catches a plain selector written with a class that is not a
+  documented hook.
+
+**Contracts**: 42 of 44 modules. Calendar and icons have none and are excluded
+from the bundle, each with its reason in the script and the test. A test fails if
+any other module lacks a contract. The contracts for the 39 modules added here
+were generated from a hand-written table of parts and options, with states and
+variables read from the stylesheet, then checked by the guards. They have no
+part descriptions yet; M3 adds those with each component's helpers.
+
+**Stylesheet changes**
+
+- Plain selectors added where a module selector had none: 153 selectors across
+  13 modules (pagination 60, control-buttons 26, drawer 15, select 13, spinner
+  12, input 7, tooltip 7, autocomplete 6, combo-button 4, ellipses 4, ring 3,
+  text-area 2, datepicker 1).
+- New public class names for parts and options that had only a module class:
+  - control buttons: `infonomic-control-button-{xs,sm,md,lg,xl}`,
+    `infonomic-control-button-icon`,
+    `infonomic-directional-button-{up,down,left,right}`;
+  - pagination: `infonomic-pagination-{number,first,previous,next,last}-button`,
+    `-ellipses`, `-mobile-toggle`, `-active`, `-rounded-{left,right}`,
+    `-{dashboard,default,classic}`;
+  - select: `infonomic-select-popup-{xs,sm,md,lg,xl}`;
+  - autocomplete: `infonomic-autocomplete-popup-{sm,md,lg}`;
+  - text area: `infonomic-text-area-{outlined,filled}`;
+  - drawer: `infonomic-drawer-{medium,wide}`, `infonomic-drawer-depth-{0,1,2}`;
+  - tooltip: `infonomic-tooltip-arrow-{fill,outer-stroke,inner-stroke}`.
+- Plain selectors that could never match documented markup, corrected: toast's
+  entry animations used `.infonomic-toast-viewport.top-right` (4); input's
+  underlined sizes and adornments used `.infonomic-input-underlined.input-sm`
+  and similar (7); pagination's variants used `.infonomic-pagination-items.dashboard`
+  (4). The wrong selectors were replaced, not kept.
+- Tooltip: its four open-animation rules ended in a bare `:global` to keep the
+  shared keyframe names unhashed. Adding a second selector to those rules made
+  the compiler hash the names, which would have broken the animation. They now
+  use `animation-name: global(name)`; the compiled output is the same as before.
+- Compiled declarations compared with the previous commit for all 44 module
+  stylesheets: identical in 42. Pagination and drawer carry the same
+  declarations repeated, because the compiler emits the plain selectors as
+  separate rules there.
+
+**Delivery**
+
+- `./components.css` is generated from every compiled module minus the two
+  exclusions: 42 stylesheets, about 110 kB minified (it was 14 stylesheets,
+  30 kB).
+- `css/<name>.css` now exists for all 42 contracts, not only for components
+  with helpers.
+- Build checks assert the bundle and each `css/` entry style every documented
+  part.
+
+**Checks**: 151 source tests, 157 with the build checks, all passing;
+`typecheck` and `lint` clean. `apps/html` gained badges, more button variants,
+a filled text area and a Modal driven by state attributes from a short script;
+checked in Chrome against the generated bundle (computed styles, and the
+backdrop mid-fade on close). The four-consumer matrix was not rerun.
+
+**Deviations and decisions for review**
+
+- The plan said to add each new plain name to its React component in M2. That
+  is deferred to M3: a survey showed about twenty components that do not emit
+  hooks their stylesheets already document (radio group, select, timeline,
+  shimmer and others), and the helpers M3 introduces emit them by construction.
+  Until then the new names work for hand-written markup but are not on the React
+  components' elements.
+- The legacy global sheets stay. `.component--hamburger` is used by the Astro
+  demo and by Byline's `host-tanstack-start`; `fade-in-lift.css` belongs to the
+  exported `FadeInLift` component. The unimported `loaders.css` was deleted.
+
+**Fixed at the owner's request after M2 (2026-11-30)**
+
+- Two hook names corrected. These are renames of public class names, so they
+  go in the release notes as breaking for anyone who used the old ones in
+  hand-written markup or host CSS; no kit component emitted either:
+  - checkbox error text: `infonomic-dropdown-error-text` is now
+    `infonomic-checkbox-error-text`;
+  - text area underlined variant: `infonomic-text-area--underlined` is now
+    `infonomic-text-area-underlined`.
+- Variables that were read but never set (found by the anatomy guard):
+  - The plain class `infonomic-chip-text` (module class `text`) now gets its
+    colours from each intent (`--fill-<intent>-text`,
+    `--fill-<intent>-text-hover`, `--text-<intent>`), as Button's text variant
+    does. This affects markup that uses that class. The React `Chip` is
+    unchanged: its `variant` prop is behavioural, and it picks the filled or
+    outlined class from `selected`, never `text`. Release notes should describe
+    it as a fix to the plain class, not to the React component.
+  - Input's label and help text, and checkbox's label, now read
+    `--label-color` and `--help-text-color` with fallbacks (`--text` and
+    `--muted`, the values the `Label` and `HelpText` components use). Visible
+    change: the input's own help text is muted, where it inherited before.
+  - Input's and autocomplete's underlined background reads
+    `--input-variant-underlined` with a `transparent` fallback. No visible
+    change.
+  - The three are documented in the contracts as optional theming variables,
+    and the guard now requires any such variable to be read with a fallback.
+    The guard's list of known defects is gone.
+- Checked in Chrome on hand-written markup: text chips take the danger and
+  primary colours, the input label matches body text, help text is muted, the
+  underlined input background is transparent.
+
+**Changes after the M2 review**
+
+- *The filled text area in the HTML demo was not filled.* A text area is an
+  input with adjustments: the React component puts the Input classes on it for
+  the same variant and intent, and the fill and border come from those. The
+  contract type gained `composes`, the TextArea contract states it and says
+  `css/input.css` is needed beside `css/text-area.css`, the README explains it,
+  and the demo markup is corrected. A test checks every `composes` target exists.
+- *The Input colour hooks missed the React Input*, which renders `Label` and
+  `HelpText`. Those two stylesheets now read `--label-color` and
+  `--help-text-color` with the same fallbacks, and their contracts document the
+  hooks.
+- *Shared modifiers were documented on one part only.* A modifier can now
+  belong to several parts, and the anatomy guard reports a modifier used on a
+  part that does not document it. Pagination documents its variant and rounding
+  classes on every button, Input its variant on both adornments, and
+  ControlButtons its sizes on all three buttons (that one from the component,
+  since the size rules name no part). Regression test included.
+- Checked in Chrome, React-rendered markup beside hand-written markup, once
+  with the bundle and once with the individual `css/` entries, same results in
+  both: the filled text area has the same tinted background, zero borders and
+  padding as React `<TextArea variant="filled">`; with `--label-color` and
+  `--help-text-color` set on an ancestor, the React Input's label and help text,
+  the React Checkbox's label and the hand-written parts all take the override;
+  without it they keep the default text and muted colours.
+
+State after the review changes: 154 source tests, 160 with the build checks,
+all passing; `typecheck` and `lint` clean.
+
 ## Noted for later (base scales)
 
 - `button.module.css`: hard-coded min-heights, font sizes and paddings per size.
