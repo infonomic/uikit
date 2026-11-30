@@ -15,7 +15,9 @@
       "!**/*.astro",
       "!**/tailwind.css",
       "!**/tailwind-shadcn.css",
-      "!**/.changeset/*.md"
+      "!**/.changeset/*.md",
+      "!**/.claude",
+      "!**/.agents"
     ]
   },
   "formatter": {
