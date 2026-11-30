@@ -2,7 +2,7 @@
 
 Spec: [`2026-11-30-framework-neutral-core-spec.md`](2026-11-30-framework-neutral-core-spec.md).
 Section references (§) are to the spec.
-Status: Draft for review. Temporary: remove once M4 is released.
+Status: Complete for M0 to M4, released in `@infonomic/uikit@7.0.0`. Kept as the record of the work. M5 is not started.
 
 Working rules for every milestone:
 
@@ -216,7 +216,8 @@ file, not into the code.
    the adapter requirement, the anatomy contracts, the compatibility promise in
    §5), with the Effect fixture named as an experiment.
 3. Release through the existing flow (`/release`).
-4. Delete this plan; set the spec's status to "In force".
+4. Set the spec's status to "In force". This plan is kept beside the spec as the
+   record of the work.
 
 ## M5. Byline
 
@@ -1138,9 +1139,22 @@ Decided by the owner: the release is a major, 7.0.0; the stack lands on
   root `pnpm build` (the kit and the three demo apps), `typecheck` and `lint`
   pass, and the kit's 270 tests pass with the build checks.
 
-Remaining: push `develop`, run `/release` at major, then delete this plan and
-set the spec's status to "In force". Publishing needs the owner's explicit
-approval.
+**Release (2026-11-30).** With the owner's approval at each step:
+
+- `develop` pushed, `/release major` run. `@infonomic/uikit@7.0.0` published to
+  npm by `./publish-packages.sh`, tag `@infonomic/uikit@7.0.0` pushed, `main`
+  fast-forwarded to the release commit `8f3e1c1`, GitHub release created.
+- Smoke test against the published package: a temporary copy of the Effect
+  fixture installed 7.0.0 from npm. It type-checked under both resolutions and
+  its production build succeeded with no React or Base UI code in the bundle.
+  All 42 `classes/` entries were present and the published `package.json` had
+  no `workspace:` reference. The built file names matched the build made from
+  the local tarball before the release.
+- The GitHub "Release" workflow ran on Node 26 and passed install, then failed
+  at its publish step: it started before the registry listed 7.0.0, tried to
+  publish it, and npm answered `E404` on the `PUT`. Nothing was published
+  twice. The workflow is unchanged and is the owner's to decide.
+- The spec's status was set to "In force".
 
 ## Noted for later (base scales)
 

@@ -1,9 +1,9 @@
 # Framework-neutral core for `@infonomic/uikit`
 
 Date: 2026-11-30
-Status: Draft for review
+Status: In force. Released in `@infonomic/uikit@7.0.0` (M0 to M4). M5, the Byline port, is separate work.
 Applies to: `packages/uikit`, `apps/html`, `apps/astro`, `apps/tanstack`, and a new private Effect UI fixture outside the pnpm workspace
-Sibling plan: `2026-11-30-framework-neutral-core-plan.md` (to be written once this spec is approved)
+Sibling plan: [`2026-11-30-framework-neutral-core-plan.md`](2026-11-30-framework-neutral-core-plan.md), kept as the record of the work: tests, browser checks and review decisions.
 
 This spec defines how the kit's styling becomes usable from any framework without
 forking the CSS and without breaking existing React and Astro consumers. It is for
