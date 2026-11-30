@@ -1,0 +1,6 @@
+# Makes this directory its own pnpm root, so installs here do not touch the
+# monorepo's lockfile and the monorepo's installs do not depend on the Effect UI
+# snapshot being available.
+packages: []
+allowBuilds:
+  esbuild: true

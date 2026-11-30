@@ -1,0 +1,25 @@
+{
+  "name": "@infonomic/fixture-effect-ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Experimental: styles @effect/ui-kit components with @infonomic/uikit's framework-neutral exports. Not part of the workspace or the release.",
+  "scripts": {
+    "kit:pack": "pnpm --dir ../../packages/uikit pack --out ../../fixtures/effect-ui/vendor/infonomic-uikit.tgz",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.nodenext.json"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@2f268dc",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@2f268dc",
+    "@infonomic/uikit": "file:./vendor/infonomic-uikit.tgz",
+    "effect": "^4.1.6"
+  },
+  "devDependencies": {
+    "postcss": "^8.5.33",
+    "typescript": "7.0.2",
+    "vite": "^8.3.8"
+  }
+}

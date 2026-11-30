@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @layer base, infonomic-base, theme, infonomic-theme, infonomic-functional, infonomic-typography, components, infonomic-components, overrides, infonomic-utilities, utilities;
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Effect UI fixture</title>
+    <script>
+      // ?theme=dark renders the dark theme, as the kit's hosts do with a class on <html>.
+      if (new URLSearchParams(location.search).get('theme') === 'dark')
+        document.documentElement.classList.add('dark')
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

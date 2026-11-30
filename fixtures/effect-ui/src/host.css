@@ -1,0 +1,34 @@
+@import "@infonomic/uikit/reset.css";
+@import "@infonomic/uikit/styles.css";
+@import "@infonomic/uikit/typography.css";
+
+/* The host's own layout. */
+@layer components {
+  .page {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 2rem;
+  }
+}
+
+/*
+ * Restyles of kit components, written against the documented plain hooks. They
+ * only reach an Effect UI element if the wrapper attached the hook.
+ */
+@layer overrides {
+  .infonomic-button {
+    border-radius: 0;
+  }
+
+  .infonomic-modal-backdrop {
+    background-color: rgb(255 0 0 / 0.2);
+  }
+}
+
+/* Stands in for a Tailwind utility: the last layer has the final say. */
+@layer utilities {
+  .rounded-full {
+    border-radius: 9999px;
+  }
+}
