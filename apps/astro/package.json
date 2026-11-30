@@ -15,9 +15,9 @@
     "@infonomic/uikit": "workspace:*",
     "astro": "^7.4.13",
     "nanostores": "^1.5.5",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8"
+    "@biomejs/biome": "2.6.9"
   }
 }
