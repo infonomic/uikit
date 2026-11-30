@@ -567,34 +567,66 @@ State: M0, M1 and M2 are committed on three stacked local branches,
 Nothing is pushed. M3 has not started. Branch M3 from
 `feat/plain-class-delivery`.
 
-**Decided (owner, 2026-11-30): the generic factory, with an escape hatch.**
-The reviewer has not yet seen this decision; raise it at the first M3 handoff.
-The two options considered for building the class helpers of the remaining 40
-components were:
+**Decided (owner, 2026-11-30): a generic factory, with an escape hatch. Refined
+by the reviewer the same day: the factory is internal, and the public API keeps
+the M1 shape.**
 
-- *Generic factory (recommended by the implementing agent).* One function
-  builds a component's helpers from its contract and class map:
-  `export const badgeClasses = defineClasses(badgeContract, styles)`, used as
-  `badgeClasses.root({ intent: 'danger' })`. Every part gets a function, options
-  are typed from the `as const` contract, and the plain hook is included by
-  construction, so helpers cannot drift from contracts. Components that also
-  return style variables (loaders, shimmer, combo-button) get a small
-  hand-written addition beside it.
-- *Hand-written helpers per component*, as Button and Modal have now.
+The first proposal was to make the factory's output the public API
+(`badgeClasses.root({ intent })`, `modalClasses.backdrop()`), changing the two
+unreleased M1 helpers to match. The reviewer's objection, which the implementing
+agent agrees with: the contracts say which classes exist, but only partly how a
+component's props select them. Four cases from the existing components:
 
-Escape hatch: a component the factory cannot express keeps a hand-written
-helper, or adds hand-written exports beside the factory's. It still exports its
-contract and raw class map, and the guards still apply to it.
+| Component | What the helper needs that the contract does not hold |
+|---|---|
+| Badge | An omitted `intent` means `primary`. The default lives in the component. |
+| Button | `fullWidth` is a boolean. Typing it from the modifier map would give the string literal `'fullWidth'`. |
+| Select | The caller passes `size: 'sm'`; the popup's module key is `popup-sm`. Exposing the key would leak a CSS naming detail. |
+| Chip | The public `variant` is behavioural; `selected` decides between the filled and outlined classes. |
 
-The factory changes the two unreleased M1 helpers for consistency:
-`buttonClasses({ ... })` becomes `buttonClasses.root({ ... })`, and
-`modalClasses.backdrop` becomes `modalClasses.backdrop()`. That revises an API
-the reviewer approved in M1. The fixture, the README examples and
-`tests/class-output.test.mjs` change with it. Do Button and Modal first, so the
-factory is proven on the two components that already have baselines and a
-four-consumer result.
+So:
 
-**Work in M3 either way**
+- **The factory has one job:** given a contract, a class map, a part and a set
+  of choices (module keys), assemble that part's plain hooks and the matching
+  generated classes. It knows nothing about component props, defaults or state.
+- **Each component exports the shape that suits it**, built on the factory:
+  - a function where the caller makes choices, applying the component's own
+    defaults and translating public option values to module keys:
+    `badgeClasses()`, `badgeClasses({ intent: 'danger' })`,
+    `buttonClasses({ intent, variant, size, fullWidth })` (signature unchanged
+    from M1);
+  - a precomputed string where a part takes no choices: `modalClasses.backdrop`
+    (unchanged from M1);
+  - for a multipart component, a mix: `selectClasses.popup({ size: 'sm' })`
+    beside fixed parts.
+- **Component behaviour stays explicit** in the component's helper file, reusing
+  the factory: Chip's `selected` mapping, TextArea's composition with Input,
+  the loaders' inline variables.
+- This is the escape hatch as well: nothing forces a component through a
+  generated shape.
+
+**Prototype before rollout, then stop for review.** Prove the factory on three
+components that cover the cases:
+
+1. **Badge**: a default.
+2. **Modal**: static parts; output must equal the current strings.
+3. **Select**: translating a public option value to a module key.
+
+Plus two checks:
+
+- **Button** keeps its existing signature and output; its M1 baseline and tests
+  are the compatibility check.
+- **TextArea**: its compiled class map has no `filled` or `outlined` key, because
+  those local rules are empty and the compiler drops them (the map holds only
+  `text-area` and `underlined`). The plain hooks are still documented and Input
+  supplies the variant styling. The helper must keep the plain hook, add the
+  composed Input classes, and never emit the string `undefined`. Add a test for
+  exactly that.
+
+The React-free import guard must follow the shared factory module: helpers may
+import it, and it may import nothing from the React side.
+
+**Work in M3**
 
 - Record a class-output baseline for each component before changing it
   (`tests/helpers/record-class-output.mjs`). Components that render inside a
