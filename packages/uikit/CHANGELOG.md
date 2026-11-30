@@ -1,5 +1,11 @@
 # @infonomic/uikit
 
+## 7.1.1
+
+### Patch Changes
+
+- updated build and development dependencies; no change to components or styles
+
 ## 7.1.0
 
 ### Minor Changes
