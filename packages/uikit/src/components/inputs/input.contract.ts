@@ -12,14 +12,18 @@ export const inputContract = {
   module: 'components/inputs/input.module.css',
   parts: {
     wrapper: {
+      description: 'Wraps the label, the field and the help or error text.',
       plainClass: 'infonomic-input-wrapper',
       moduleClass: 'input-wrapper',
     },
     container: {
+      description: 'Holds the field and its adornments, and positions the adornments over it.',
       plainClass: 'infonomic-input-container',
       moduleClass: 'input-container',
     },
     root: {
+      description:
+        'The field: a native `<input>`. Variant, size, intent and error are classes; the adornment classes inset the text.',
       plainClass: 'infonomic-input',
       themingVariables: ['--input-variant-underlined'],
       moduleClass: 'input',
@@ -70,12 +74,16 @@ export const inputContract = {
       moduleClass: 'help-text',
     },
     startAdornment: {
+      description:
+        'The slot for an adornment at the start of the field. Its variant class matches the field.',
       plainClass: 'infonomic-input-start-adornment',
       moduleClass: 'start-adornment',
       modifiers: { variant },
       themingVariables: ['--input-variant-underlined'],
     },
     endAdornment: {
+      description:
+        'The slot for an adornment at the end of the field. Its variant class matches the field.',
       plainClass: 'infonomic-input-end-adornment',
       moduleClass: 'end-adornment',
       modifiers: { variant },

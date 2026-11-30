@@ -9,21 +9,27 @@ export const dropdownContract = {
       plainClass: 'infonomic-dropdown-trigger',
     },
     content: {
+      description:
+        'The menu surface. Base UI `Menu.Popup`. It animates from the side reported in `data-side`.',
       plainClass: 'infonomic-dropdown-content',
       moduleClass: 'dropdown-content',
       states: ['data-side'],
     },
     subcontent: {
+      description: 'The surface of a submenu. Base UI `Menu.Popup` inside a submenu.',
       plainClass: 'infonomic-dropdown-subcontent',
       moduleClass: 'dropdown-subcontent',
       states: ['data-side'],
     },
     item: {
+      description:
+        'One choice in the menu. Base UI `Menu.Item`. Highlighted while it has `data-highlighted`.',
       plainClass: 'infonomic-dropdown-item',
       moduleClass: 'dropdown-item',
       states: ['data-highlighted'],
     },
     separator: {
+      description: 'A line between groups of items. Base UI `Menu.Separator`.',
       plainClass: 'infonomic-dropdown-separator',
       moduleClass: 'dropdown-separator',
     },

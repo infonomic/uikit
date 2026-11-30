@@ -194,7 +194,14 @@ test('components pass their own part hooks to the shared children they render', 
   const astroInput = source('components/inputs/input.astro')
   assert.ok(astroInput.includes('class={inputClasses.label}'), 'Astro Input label')
   assert.ok(astroInput.includes('class={inputClasses.helpText}'), 'Astro Input help text')
+  // Help and error text take the field's size in Astro as they do in React.
+  assert.ok(astroInput.includes('<HelpText class={inputClasses.helpText} size={inputSize}'))
+  assert.ok(astroInput.includes('size={inputSize} text={errorText ?? helpText}'))
+  for (const name of ['help-text', 'error-text'])
+    assert.match(source(`components/inputs/${name}.astro`), /TextClasses\(\{ size \}\)/, name)
   const astroCheckbox = source('components/inputs/checkbox.astro')
+  assert.ok(astroCheckbox.includes('<HelpText size={size} text={helpText} />'))
+  assert.match(astroCheckbox, /<ErrorText[^>]*size=\{size\}/)
   assert.ok(
     astroCheckbox.includes('class={checkboxClasses.errorText}'),
     'Astro Checkbox error text'

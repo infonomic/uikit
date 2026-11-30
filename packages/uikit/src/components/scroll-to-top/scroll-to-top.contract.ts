@@ -5,6 +5,8 @@ export const scrollToTopContract = {
   module: 'components/scroll-to-top/scroll-to-top.module.css',
   parts: {
     root: {
+      description:
+        'A fixed button that scrolls the page to the top. Hidden until the `shown` class is added, once the page has scrolled.',
       plainClass: 'infonomic-scroll-to-top',
       moduleClass: 'scroll-to-top',
       modifiers: {

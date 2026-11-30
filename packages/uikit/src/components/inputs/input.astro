@@ -99,9 +99,9 @@ const {
   </div>
   {
     error ? (
-      <ErrorText id={`error-for-${id}`} text={errorText ?? helpText} />
+      <ErrorText id={`error-for-${id}`} size={inputSize} text={errorText ?? helpText} />
     ) : (
-      helpText?.length > 0 && <HelpText class={inputClasses.helpText} text={helpText} />
+      helpText?.length > 0 && <HelpText class={inputClasses.helpText} size={inputSize} text={helpText} />
     )
   }
 </div>

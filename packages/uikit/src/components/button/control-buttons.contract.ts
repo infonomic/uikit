@@ -14,6 +14,7 @@ export const controlButtonsContract = {
   module: 'components/button/control-buttons.module.css',
   parts: {
     stop: {
+      description: 'A round stop button, for media or a carousel. A native `<button>`.',
       plainClass: 'infonomic-stop-button',
       moduleClass: 'stop-button',
       modifiers: {
@@ -21,11 +22,13 @@ export const controlButtonsContract = {
       },
     },
     play: {
+      description: 'A round play button. A native `<button>`.',
       plainClass: 'infonomic-play-button',
       moduleClass: 'play-button',
       modifiers: { size },
     },
     directional: {
+      description: 'A round arrow button. The direction class turns the arrow.',
       plainClass: 'infonomic-directional-button',
       moduleClass: 'directional-button',
       modifiers: {
@@ -39,6 +42,7 @@ export const controlButtonsContract = {
       },
     },
     icon: {
+      description: 'The SVG inside a button. The adapter supplies the markup.',
       plainClass: 'infonomic-control-button-icon',
       moduleClass: 'icon',
     },

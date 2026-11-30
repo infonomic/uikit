@@ -5,10 +5,13 @@ export const autocompleteContract = {
   module: 'components/inputs/autocomplete.module.css',
   parts: {
     wrapper: {
+      description: 'Wraps the label, the input and the help or error text.',
       plainClass: 'infonomic-autocomplete-wrapper',
       moduleClass: 'autocomplete-wrapper',
     },
     input: {
+      description:
+        'The text field. Base UI `Autocomplete.Input`. Variant, size, intent and error are classes, as on Input.',
       plainClass: 'infonomic-autocomplete-input',
       themingVariables: ['--input-variant-underlined'],
       moduleClass: 'input',
@@ -40,10 +43,13 @@ export const autocompleteContract = {
       },
     },
     positioner: {
+      description: 'Places the popup against the input. Base UI `Autocomplete.Positioner`.',
       plainClass: 'infonomic-autocomplete-positioner',
       moduleClass: 'positioner',
     },
     popup: {
+      description:
+        'The surface that lists the suggestions. Base UI `Autocomplete.Popup`. Its size class follows the input.',
       plainClass: 'infonomic-autocomplete-popup',
       moduleClass: 'popup',
       modifiers: {
@@ -56,25 +62,31 @@ export const autocompleteContract = {
       suppliedVariables: ['--anchor-width', '--available-height', '--available-width'],
     },
     list: {
+      description: 'The list of suggestions. Base UI `Autocomplete.List`.',
       plainClass: 'infonomic-autocomplete-list',
       moduleClass: 'list',
       states: ['data-empty'],
       suppliedVariables: ['--available-height'],
     },
     item: {
+      description:
+        'One suggestion. Base UI `Autocomplete.Item`. Highlighted while it has `data-highlighted`.',
       plainClass: 'infonomic-autocomplete-item',
       moduleClass: 'autocomplete-item',
       states: ['data-disabled', 'data-highlighted'],
     },
     groupLabel: {
+      description: 'The heading of a group of suggestions. Base UI `Autocomplete.GroupLabel`.',
       plainClass: 'infonomic-autocomplete-group-label',
       moduleClass: 'group-label',
     },
     separator: {
+      description: 'A line between groups. Base UI `Autocomplete.Separator`.',
       plainClass: 'infonomic-autocomplete-separator',
       moduleClass: 'separator',
     },
     empty: {
+      description: 'The message shown when nothing matches. Base UI `Autocomplete.Empty`.',
       plainClass: 'infonomic-autocomplete-empty',
       moduleClass: 'empty',
     },

@@ -5,6 +5,8 @@ export const alertContract = {
   module: 'components/notifications/alert.module.css',
   parts: {
     root: {
+      description:
+        'The alert box. The intent sets its colours; `fade` runs while it is being dismissed.',
       plainClass: 'infonomic-alert',
       moduleClass: 'alert',
       modifiers: {
@@ -29,22 +31,27 @@ export const alertContract = {
       moduleClass: 'alert-with-title',
     },
     icon: {
+      description: 'The status icon.',
       plainClass: 'infonomic-alert-icon',
       moduleClass: 'icon',
     },
     close: {
+      description: 'The dismiss button. A Button with one more hook.',
       plainClass: 'infonomic-alert-close',
       moduleClass: 'close',
     },
     header: {
+      description: 'The first row of an alert that has a title: icon, title and close button.',
       plainClass: 'infonomic-alert-header',
       moduleClass: 'header',
     },
     title: {
+      description: 'The title text.',
       plainClass: 'infonomic-alert-title',
       moduleClass: 'title',
     },
     content: {
+      description: 'The message.',
       plainClass: 'infonomic-alert-content',
       moduleClass: 'content',
     },

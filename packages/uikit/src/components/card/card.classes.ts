@@ -5,7 +5,7 @@ import styles from './card.module.css'
 export { cardContract, styles as cardStyles }
 
 export interface CardClassOptions {
-  /** The card lifts on hover, for a card that is a link. @default false */
+  /** The card's background changes on hover, for a card that is a link. @default false */
   hover?: boolean | undefined
 }
 

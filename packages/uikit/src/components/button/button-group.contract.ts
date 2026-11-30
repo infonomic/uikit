@@ -5,6 +5,8 @@ export const buttonGroupContract = {
   module: 'components/button/button-group.module.css',
   parts: {
     root: {
+      description:
+        'Joins the buttons inside it into one run. Base UI `ToggleGroup`. The items are Buttons.',
       plainClass: 'infonomic-button-group',
       moduleClass: 'button-group',
     },

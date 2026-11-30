@@ -5,6 +5,7 @@ export const containerContract = {
   module: 'components/container/container.module.css',
   parts: {
     root: {
+      description: 'Centres page content and limits its width at each breakpoint.',
       plainClass: 'infonomic-container',
       moduleClass: 'container',
     },

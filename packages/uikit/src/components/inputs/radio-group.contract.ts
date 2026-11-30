@@ -16,10 +16,13 @@ export const radioGroupContract = {
       },
     },
     itemContainer: {
+      description: 'One row: a radio button and its label.',
       plainClass: 'infonomic-radio-group-item-container',
       moduleClass: 'item-container',
     },
     item: {
+      description:
+        'The radio button. Base UI `Radio.Root`, rendered as a button. The intent sets its colour.',
       plainClass: 'infonomic-radio-group-item',
       moduleClass: 'item',
       modifiers: {
@@ -36,11 +39,13 @@ export const radioGroupContract = {
       states: ['data-disabled'],
     },
     indicator: {
+      description: 'The dot, shown while checked. Base UI `Radio.Indicator`.',
       plainClass: 'infonomic-radio-group-indicator',
       moduleClass: 'indicator',
       states: ['data-checked', 'data-unchecked'],
     },
     label: {
+      description: 'The text label of one radio button.',
       plainClass: 'infonomic-radio-group-label',
       moduleClass: 'label',
     },

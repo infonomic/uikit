@@ -5,6 +5,7 @@ export const errorTextContract = {
   module: 'components/inputs/error-text.module.css',
   parts: {
     root: {
+      description: 'A validation message under a field, in the danger colour. A `<p>`.',
       plainClass: 'infonomic-error-text',
       moduleClass: 'text',
       modifiers: {

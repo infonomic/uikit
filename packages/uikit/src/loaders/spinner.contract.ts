@@ -5,15 +5,18 @@ export const loaderSpinnerContract = {
   module: 'loaders/spinner.module.css',
   parts: {
     root: {
+      description: 'The loader. Size and colour come from two optional variables set inline.',
       plainClass: 'infonomic-loader-spinner',
       moduleClass: 'loader-spinner',
       themingVariables: ['--loader-spinner-size', '--loader-spinner-color'],
     },
     blade: {
+      description: 'One of the twelve positions around the spinner.',
       plainClass: 'infonomic-loader-spinner-blade',
       moduleClass: 'loader-spinner-blade',
     },
     bladeInner: {
+      description: 'The visible bar inside a blade, which fades in turn.',
       plainClass: 'infonomic-loader-spinner-blade-inner',
       moduleClass: 'loader-spinner-blade-inner',
     },

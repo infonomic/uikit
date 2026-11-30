@@ -5,6 +5,7 @@ export const inputAdornmentContract = {
   module: 'components/inputs/input-adornment.module.css',
   parts: {
     root: {
+      description: 'An icon or a control placed inside an Input, at its start or its end.',
       plainClass: 'infonomic-input-adornment',
       moduleClass: 'adornment',
       modifiers: {

@@ -5,10 +5,12 @@ export const checkboxContract = {
   module: 'components/inputs/checkbox.module.css',
   parts: {
     container: {
+      description: 'Wraps the checkbox row and the help or error text under it.',
       plainClass: 'infonomic-checkbox-container',
       moduleClass: 'container',
     },
     component: {
+      description: 'The row: the box and its label. `reverse` puts the label first.',
       plainClass: 'infonomic-checkbox-component',
       moduleClass: 'component',
       modifiers: {
@@ -18,6 +20,8 @@ export const checkboxContract = {
       },
     },
     root: {
+      description:
+        'The box. Base UI `Checkbox.Root`, rendered as a button; in hand-written markup, a `<label>` for a hidden native input. Checked, unchecked and disabled are data attributes.',
       plainClass: 'infonomic-checkbox',
       moduleClass: 'checkbox',
       modifiers: {
@@ -43,15 +47,18 @@ export const checkboxContract = {
       states: ['data-checked', 'data-disabled'],
     },
     indicator: {
+      description: 'Holds the check mark and shows it while checked. Base UI `Checkbox.Indicator`.',
       plainClass: 'infonomic-checkbox-indicator',
       moduleClass: 'indicator',
       states: ['data-checked', 'data-unchecked'],
     },
     icon: {
+      description: 'The check mark.',
       plainClass: 'infonomic-checkbox-icon',
       moduleClass: 'icon',
     },
     label: {
+      description: 'The text label beside the box. Its size follows the size class on the box.',
       plainClass: 'infonomic-checkbox-label',
       themingVariables: ['--label-color'],
       moduleClass: 'label',

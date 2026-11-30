@@ -5,6 +5,8 @@ export const labelContract = {
   module: 'components/inputs/label.module.css',
   parts: {
     root: {
+      description:
+        'A field label: a native `<label>`. A size class follows the size of the field; without one it inherits its font size.',
       plainClass: 'infonomic-label',
       themingVariables: ['--label-color'],
       moduleClass: 'label',
@@ -17,6 +19,7 @@ export const labelContract = {
       },
     },
     required: {
+      description: 'The asterisk after the label of a required field.',
       plainClass: 'infonomic-label-required',
       moduleClass: 'required',
     },

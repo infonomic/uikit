@@ -262,3 +262,14 @@ for (const file of contractFiles()) {
     assert.deepEqual(mismatches(sheet, contract), [])
   })
 }
+
+test('every part of every contract says what it is', async () => {
+  for (const file of contractFiles()) {
+    const contract = await loadContract(file)
+    for (const [name, part] of Object.entries(contract.parts))
+      assert.ok(
+        typeof part.description === 'string' && part.description.length >= 10,
+        `${contract.name}.${name} has no description`
+      )
+  }
+})

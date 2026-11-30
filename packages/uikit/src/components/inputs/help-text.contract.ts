@@ -5,6 +5,7 @@ export const helpTextContract = {
   module: 'components/inputs/help-text.module.css',
   parts: {
     root: {
+      description: 'A hint under a field, in the muted colour. A `<p>`.',
       plainClass: 'infonomic-help-text',
       themingVariables: ['--help-text-color'],
       moduleClass: 'text',

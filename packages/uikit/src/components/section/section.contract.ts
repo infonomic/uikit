@@ -5,6 +5,8 @@ export const sectionContract = {
   module: 'components/section/section.module.css',
   parts: {
     root: {
+      description:
+        'A `<section>` of a page: full width, and a positioning context for what is inside it.',
       plainClass: 'infonomic-section',
       moduleClass: 'section',
     },

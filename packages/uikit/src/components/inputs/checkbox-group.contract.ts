@@ -5,6 +5,7 @@ export const checkboxGroupContract = {
   module: 'components/inputs/checkbox-group.module.css',
   parts: {
     root: {
+      description: 'Lays out a set of Checkboxes in a column.',
       plainClass: 'infonomic-checkbox-group',
       moduleClass: 'checkbox-group',
     },

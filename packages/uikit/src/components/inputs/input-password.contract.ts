@@ -5,6 +5,8 @@ export const inputPasswordContract = {
   module: 'components/inputs/input-password.module.css',
   parts: {
     toggle: {
+      description:
+        'The button that shows or hides the password, placed as the end adornment of the Input.',
       plainClass: 'infonomic-input-password-toggle',
       moduleClass: 'toggle',
     },

@@ -5,11 +5,13 @@ export const loaderEllipsisContract = {
   module: 'loaders/ellipses.module.css',
   parts: {
     root: {
+      description: 'The loader. Size and colour come from two optional variables set inline.',
       plainClass: 'infonomic-loader-ellipsis',
       moduleClass: 'loader-ellipsis',
       themingVariables: ['--loader-ellipsis-size', '--loader-ellipsis-color'],
     },
     dot: {
+      description: 'One of the four animated dots.',
       plainClass: 'infonomic-loader-ellipsis-dot',
       moduleClass: 'loader-ellipsis-dot',
     },

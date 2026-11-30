@@ -5,6 +5,8 @@ export const hamburgerContract = {
   module: 'components/hamburger/hamburger.module.css',
   parts: {
     root: {
+      description:
+        'The menu button: a native `<button>`. The `open` class turns the bars into a cross.',
       plainClass: 'infonomic-hamburger',
       moduleClass: 'hamburger',
       modifiers: {
@@ -18,10 +20,12 @@ export const hamburgerContract = {
       },
     },
     box: {
+      description: 'The fixed-size box the bars are drawn in.',
       plainClass: 'infonomic-hamburger-box',
       moduleClass: 'box',
     },
     inner: {
+      description: 'The middle bar. The other two are its pseudo-elements.',
       plainClass: 'infonomic-hamburger-inner',
       moduleClass: 'inner',
     },

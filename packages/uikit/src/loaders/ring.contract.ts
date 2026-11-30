@@ -5,11 +5,13 @@ export const loaderRingContract = {
   module: 'loaders/ring.module.css',
   parts: {
     root: {
+      description: 'The loader. Size and colour come from two optional variables set inline.',
       plainClass: 'infonomic-loader-ring',
       moduleClass: 'loader-ring',
       themingVariables: ['--loader-ring-size', '--loader-ring-color'],
     },
     arc: {
+      description: 'One of the four animated arcs that make the ring.',
       plainClass: 'infonomic-loader-ring-arc',
       moduleClass: 'loader-ring-arc',
     },

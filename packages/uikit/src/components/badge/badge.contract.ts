@@ -5,6 +5,7 @@ export const badgeContract = {
   module: 'components/badge/badge.module.css',
   parts: {
     root: {
+      description: 'The badge itself: a short label or count. The intent sets its colour.',
       plainClass: 'infonomic-badge',
       moduleClass: 'badge',
       modifiers: {
