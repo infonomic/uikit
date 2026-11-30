@@ -1,0 +1,6 @@
+interface:
+  display_name: "Release UI Kit"
+  short_description: "Run the guarded @infonomic/uikit release"
+  default_prompt: "Use $release to run the guarded @infonomic/uikit release workflow."
+policy:
+  allow_implicit_invocation: false

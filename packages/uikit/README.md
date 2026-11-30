@@ -259,8 +259,12 @@ keeps both integrations. After `pnpm build`, `test:css-build` also checks the
 published helper and the first-appearance order of every emitted stylesheet.
 
 The layer prefix is `infonomic-`. The Byline CMS kit (`@byline/ui`) uses the
-same order with the `byline-` prefix; when porting a change between the kits,
-rename `@layer` names but not the `.infonomic-*` DOM class hooks.
+same order with the `byline-` prefix, and its own `.byline-*` class hooks in
+place of `.infonomic-*`. When porting a change between the kits, rename both
+the `@layer` names and the class hooks, and check the hooks on both sides for
+the component involved: Byline places component rules in
+`byline-components.primitives` / `.cms` sublayers, and a few of its
+stylesheets still carry `.infonomic-*` names that are due to be renamed.
 
 ## Documentation
 
