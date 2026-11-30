@@ -777,6 +777,258 @@ scrolling, each with `infonomic-select-scroll-arrow` and the generated class.
 State after the review changes: 168 source tests, 177 with the build checks,
 all passing; `typecheck` and `lint` clean.
 
+### M3 rollout, groups 1 to 3 (2026-11-30, branch `feat/core-rollout`)
+
+Uncommitted, for review at the handoff the plan sets after the group that
+returns style variables or keeps markup in the adapter.
+
+**Coverage**: 41 of the 42 contracts now have a `<name>.classes.ts` and a
+`classes/<name>` entry. Every React component and every Astro component that
+has a stylesheet builds its classes from its helper; none imports a class map
+directly. DatePicker has a contract and no helper (group 4, below).
+
+**Helper shapes**
+
+- Part map of strings (no choices): accordion, avatar, container, section,
+  table, tabs, dropdown, button-group, checkbox-group, label, input-password,
+  scroll-area, timeline, tooltip, modal.
+- Part map with functions where a part takes choices: select, autocomplete,
+  radio-group, copy-button, hamburger, toast, pagination, card, chip, checkbox,
+  input, alert, shimmer, control-buttons, drawer.
+- A single recipe function for a one-part component: button, badge, text-area,
+  help-text, error-text, input-adornment, scroll-to-top.
+- A second export for CSS variables set as inline style:
+  `loaderEllipsisVariables`, `loaderRingVariables`, `loaderSpinnerVariables`
+  (`{ size, color }`) and `comboButtonVariables({ intent })`. Each returns a
+  plain `Record<string, string>`. Shimmer's width, height and radius are
+  ordinary inline styles and stay in the adapter, as does its markup for
+  several lines and the SVG of the control buttons.
+
+**Contract changes** (unreleased, so not breaking)
+
+- Hook-only parts for hooks the React components already emitted, so every
+  adapter can obtain them: Select `container`; Dropdown `trigger`, `group`,
+  `label`, `subtrigger`; Table `body`.
+- RadioGroup: the `column` and `row` parts became a `root` part
+  (`infonomic-radio-group`) with a `direction` option. They are one element.
+- Alert: `alert-with-title` was a `layout` option of the root; it is a part of
+  its own (`withTitle`), because it is an inner element.
+- Pagination `shape` became `roundedLeft` and `roundedRight`, and Input
+  `adornment` became `startAdornmentPadding` and `endAdornmentPadding`: in both
+  an element can take both classes, and the factory takes one choice an option.
+- `data-disabled` documented on Button, Chip, Input, Autocomplete's input and
+  the five Pagination buttons (below).
+
+**`[data-disabled]`**: added beside each of the 36 `:disabled` selectors in
+button, chip, autocomplete, input and pagination, module and plain selector
+alike.
+
+**React-free option types**: `inputs/@types/checkbox-options.ts`, split from
+`checkbox.ts` as `input-options.ts` was. The other helpers' types were already
+free of React.
+
+**Hooks the React components keep as their own** (emitted today, not in a
+contract): Label `label`; ErrorText `error-text`; Timeline's bare names
+(`timeline`, `timeline-root`, `time-line-icon`, ...); Pagination's bare names
+(`pagination-root`, `pagination-number`, `active`, ...); ComboButton's bare
+`combo-button-*`; ControlButtons' `infonomic-control-button`, `control-button`,
+`play`, `stop`, the direction and the size; Toast `infonomic-toast`; Chip
+`infonomic-chip-<behavioural variant>`, `selected`, `disabled`, `removable`;
+CopyButton `infonomic-copy-button-<variant|intent>`; TextArea
+`infonomic-text-area-<intent>` and `text-area-wrapper`. Astro components keep
+their bare hooks (`help-text`, `error-text`, `input`, `checkbox`, the option
+values, ...) and add the documented ones.
+
+**Tests**: 262 with the build checks, all passing; `typecheck` and `lint`
+clean.
+
+- `tests/class-helpers.test.mjs` applies to every helper, driven by its
+  contract: the exports, one entry a part, the plain hook and generated class
+  on every output, only documented hooks and keys, no `undefined`, every
+  documented hook producible from the cases in `tests/helpers/helper-cases.mjs`,
+  and CSS-variable functions returning only documented variables or kit tokens.
+  It also fails if any component imports a class map that has a helper.
+- Scenes (`tests/helpers/scenes.mjs`): a server render of each component across
+  its options, recorded element by element before the component changed
+  (`scenes` in the fixture). The build check requires every element to keep
+  every hook and module key it had, and every generated class to be in the
+  bundle. 33 scenes.
+- The packed-consumer check covers all 41 entries without React installed.
+
+**Visible changes** (every module class a rendered element gained was listed
+by diffing the scenes; these are the ones with an effect)
+
+- *Table footer.* React's `Table.Footer` emitted Tailwind utilities and neither
+  the hook nor the module class. It now has `infonomic-table-footer` and the
+  stylesheet's footer rule; the Tailwind classes are kept, and win where
+  Tailwind is present. A host without Tailwind sees the footer styled for the
+  first time.
+- *Directional button icon.* The stylesheet's rule for the arrow
+  (`fill: white`) targeted the module's `icon` class, but the component wrote
+  the literal class `icon`, so the rule never matched. The SVG now carries the
+  real class and the arrow is white, as the stylesheet intended.
+- *CopyButton* no longer emits `infonomic-copy-button-undefined` when `variant`
+  or `intent` is not passed.
+- Accordion's item and header and CopyButton's root gained their generated
+  class; the same rules already reached them through the plain hook.
+
+**Browser** (React demo in development, Chrome through Playwright, a temporary
+route, since removed): dropdown (open), autocomplete (open), tooltip (open),
+toast, drawer (open), directional button, table footer, pagination, radio
+group, checkbox, input, alert, chip, combo button, ring loader, shimmer. All 51
+hooks looked up were present with a generated class beside them where the part
+has styles; computed styles applied (popup surfaces, `z-index`, the reversed
+checkbox, the filled input and its error border, the toast viewport's corner,
+`--ring-color` and `--loader-ring-size` set inline); no `undefined` token on
+the page. One console message, from Base UI and not from this change:
+`Drawer.Popup` expects a `Drawer.Viewport`.
+
+**Found on the way, not changed**
+
+- `Alert` throws when `intent="noeffect"` and `icon` is on: it has no icon for
+  that intent and renders `undefined` as a component.
+- `Drawer` renders `Drawer.Popup` without a `Drawer.Viewport` (the Base UI
+  message above).
+- `Select`'s trigger passes the Tailwind class `whitespace-nowrap`, and
+  `Table.Footer` Tailwind utilities, from inside the kit.
+- `src/astro.js` imports from `components/forms/`, which does not exist in
+  `src` (the files are in `components/inputs/`).
+
+**Not done yet in M3**
+
+- Part descriptions for the generated contracts.
+- Group 4: calendar, icons and fade-in-lift stay React-only. DatePicker has a
+  helper for its own parts (see the review changes below).
+- The Astro demo and the Effect UI fixture were not rebuilt against this
+  state, and the four-consumer matrix was not rerun.
+
+**Changes after the groups 1 to 3 review**
+
+The reviewer kept the factory, the variable helpers and the revised contract
+shapes, and asked for three adapter fixes, one stronger test and a DatePicker
+helper. State afterwards: 268 tests with the build checks, all passing;
+`typecheck` and `lint` clean.
+
+- *Input and Checkbox did not put their own hooks on the shared children they
+  render.* React and Astro `Input` now pass `infonomic-input-label` to the
+  Label and `infonomic-input-help-text` to the HelpText; React and Astro
+  `Checkbox` pass `infonomic-checkbox-error-text` to the ErrorText. Source and
+  rendered assertions cover each hook.
+
+  **This exposed a conflict, resolved in favour of the React appearance, for
+  the owner to confirm.** With both classes on one element, the Input's own
+  rules won over the shared components': measured in Chrome, the label went
+  from 16px to 14px, the help text from its size-dependent 13.6 to 14.4px to a
+  fixed 12px, and the Checkbox error text from the danger token to the keyword
+  `red`, with 4px of top margin. To keep the released React appearance:
+  - `input.module.css`: `font-size` removed from the label and help-text
+    rules (colour and weight stay; they equal the shared components');
+  - `checkbox.module.css`: the error-text rule removed; the part is now a hook
+    only;
+  - the three parts declare `composes` (Label, HelpText, ErrorText), as
+    TextArea does with Input, and their descriptions say the markup carries
+    both classes. The helpers return the part's own classes, to use beside
+    `labelClasses.root`, `helpTextClasses()` and `errorTextClasses()`.
+
+  After that the same measurements equal the ones taken before the change, in
+  light and dark, for all three sizes. The cost is to hand-written markup:
+  `infonomic-input-label` and `infonomic-input-help-text` are in the released
+  stylesheet, and an element with one of them alone no longer gets 14px or
+  12px from it; it needs the Label or HelpText class beside it. That goes in
+  the release notes as a change to plain-class markup. The alternative is to
+  keep those two rules and accept the smaller label and help text in the React
+  and Astro `Input`.
+- *ComboButton documented `data-popup-open` on the wrapper*, where
+  `:has([data-popup-open])` needs it on a descendant. The contract type gained
+  `descendantStates` (`{ state, part }`: the attribute and the part that
+  carries it); the wrapper documents the trigger as the carrier. The anatomy
+  guard now reads attributes inside `:has()` separately from the part's own
+  and compares them in both directions; a regression test fails on the old
+  contract.
+- *Disabled styling was not connected to the styled element in two adapters.*
+  React `Chip` sets `data-disabled` when disabled, beside `aria-disabled` and,
+  on a button, the native attribute. Astro `Checkbox` sets `data-disabled` on
+  its styled label and keeps `disabled` on the hidden input. In Chrome a
+  disabled `<Chip render={<span />}>` now has `pointer-events: none`, as the
+  button form always had.
+- *The variable guard passed when a loader stopped honouring `color`.* Exact
+  assertions added for each loader (no options, empty colour, numeric and
+  string sizes, zero, colour alone, both) and for every ComboButton intent.
+  Removing the ring's colour assignment now fails.
+- *DatePicker* has a helper for its sixteen parts (field, popup, time picker,
+  actions), and the component uses it; its time-picker parts gain their
+  documented hooks. The calendar grid and date selection stay React-specific,
+  and the helper's doc comment says so. All 42 contracts now have a helper.
+
+**Decided by the owner after that review (2026-11-30)**
+
+- *Shared components are the default.* The resolution above stands: Label,
+  HelpText and ErrorText set size and colour wherever they appear, the Input
+  and Checkbox classes on those elements are hooks, and the error colour comes
+  from the theme token. The change for hand-written markup goes in the release
+  notes.
+- *Labels follow the size of their field.* Until now a label was 16px at
+  every input size, so on a small input it was larger than the text typed
+  into the field (14px). The owner approved the visible change; all downstream
+  applications are the owner's.
+  - `Label` has a `size` option (`sm`, `md`, `lg`) in React and Astro, with
+    the classes `infonomic-label-sm`, `-md`, `-lg`: 14px, 16px, 16px. Large
+    stays at 16px so a label does not read as a heading. Without a size the
+    label inherits its font size, as before.
+  - `Input` (and so `InputPassword`, `DatePicker` and `Search`) and
+    `Autocomplete` pass their size to the label. `TextArea` has no size and
+    passes none.
+  - Checkbox labels take the same scale: 14px, 16px, 16px, where they were
+    13.6px, 14px, 16px. The default (`md`) checkbox label grows from 14px to
+    16px.
+  - Help and error text keep their sizes (13.6px, 14px, 14.4px).
+  - Measured in Chrome, React demo: input and autocomplete labels 14 / 16 /
+    16px, checkbox labels 14 / 16 / 16px, text area label 16px, against input
+    text of 14 / 16 / 18.8px.
+
+State: 268 tests with the build checks, all passing; `typecheck` and `lint`
+clean.
+
+**Astro Checkbox: disabled state kept in step (reviewer, 2026-11-30)**
+
+The reviewer approved the label sizing and the DatePicker helper and found one
+defect: the styled label's `data-disabled` was right on first render and went
+stale when a host re-enabled the input, leaving the box and its label at
+`pointer-events: none`. The component's script now watches the hidden input's
+`disabled` attribute (`input.disabled = false` fires no event but changes the
+attribute) and toggles `data-disabled` on the visual checkbox. A source
+assertion covers the script.
+
+Checked in Chrome on a temporary page in the Astro demo, since removed: a
+checkbox that starts disabled could not be clicked; after
+`input.disabled = false` the attribute was gone and both labels had
+`pointer-events: auto`; clicking the text label checked it and clicking the box
+unchecked it; after `input.disabled = true` it was disabled again and a click
+did nothing; removing and setting the attribute directly behaved the same; a
+checkbox that starts enabled picked up `data-disabled` when disabled. No page
+errors. Not covered: an input disabled through an ancestor `<fieldset
+disabled>`, which changes no attribute on the input.
+
+The reviewer also confirmed, from a packed kit: 14 / 16 / 16px for Input and
+Checkbox labels in the Astro app, no size class on a standalone Label, the
+Input label, help-text and Checkbox error hooks in the Astro markup, and the
+Effect fixture type-checking under both resolutions and building.
+
+State: 268 tests with the build checks, all passing; `typecheck` and `lint`
+clean.
+
+**For the M4 release notes**
+
+- The default (`md`) Checkbox label grows from 14px to 16px; small goes from
+  13.6px to 14px.
+- Labels of small Inputs and Autocompletes shrink from 16px to 14px.
+- Hand-written markup: `infonomic-input-label` and
+  `infonomic-input-help-text` no longer set a font size, and
+  `infonomic-checkbox-error-text` no longer sets a colour. Use them beside
+  `infonomic-label`, `infonomic-help-text` and `infonomic-error-text`.
+- Earlier entries still apply: the two renamed hooks and the `infonomic-chip-text`
+  fix (M2), the table footer and the directional button arrow (above).
+
 ## Noted for later (base scales)
 
 - `button.module.css`: hard-coded min-heights, font sizes and paddings per size.
