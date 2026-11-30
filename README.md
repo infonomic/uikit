@@ -34,7 +34,7 @@ For components - this means the full layer order appears at the top of each CSS 
 
 Styling follows one rule: **classes carry what the author chooses, and data attributes carry what the behaviour layer reports.** Intent, variant and size are classes. Open, checked, highlighted, disabled and similar states are styled through the data attributes and CSS variables that [Base UI](https://base-ui.com/) sets on each part. Base UI's part anatomy is our blueprint for component structure, which is what lets the same stylesheet serve another behaviour library that follows it.
 
-Every documented part of a covered component also carries a stable, readable class beside its generated CSS Module class - `infonomic-button`, `infonomic-button-outlined`, `infonomic-modal-backdrop` and so on. Coverage is being extended component by component (see [Plain HTML and class hooks](#plain-html-and-class-hooks) for where it stands). The hooks serve two purposes. A host can target them from its `overrides` layer to restyle a kit component. And they work on their own: hand-written markup such as `<a class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">` is styled like the kit's `Button`, with no component and no framework. See [Plain HTML and class hooks](#plain-html-and-class-hooks).
+Every documented part of a component has a stable, readable class beside its generated CSS Module class - `infonomic-button`, `infonomic-button-outlined`, `infonomic-modal-backdrop` and so on. The kit's stylesheets style these names for every component except the calendar and icons; the React components do not yet put every one of them on their elements (see [Plain HTML and class hooks](#plain-html-and-class-hooks)). The hooks serve two purposes. A host can target them from its `overrides` layer to restyle a kit component. And they work on their own: hand-written markup such as `<a class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">` is styled like the kit's `Button`, with no component and no framework. See [Plain HTML and class hooks](#plain-html-and-class-hooks).
 
 We also highly value the option to 'tell' components to ignore or override a top-level theme decision of light or dark. There is an intentionally duplicated `.not-dark` class selector in our functional tokens file. Being able to use `.not-dark` means that we can override components that need to be in 'dark mode' on an otherwise 'light theme', or that need to be in `.not-dark` mode on an otherwise 'dark theme'.
 
@@ -143,10 +143,11 @@ The kit's classes work on hand-written markup, with no component and no framewor
 @import "@infonomic/uikit/reset.css";
 @import "@infonomic/uikit/styles.css";
 
-/* Styles for a set of components in one file... */
+/* Every component in one file (about 110 kB minified)... */
 @import "@infonomic/uikit/components.css";
 
 /* ...or one component at a time. */
+@import "@infonomic/uikit/css/button.css";
 @import "@infonomic/uikit/css/modal.css";
 ```
 
@@ -158,7 +159,11 @@ The kit's classes work on hand-written markup, with no component and no framewor
 
 The class vocabulary follows the component props: `infonomic-<component>` for the part, then `infonomic-<component>-<value>` for each of intent, variant and size.
 
-Two things to know. State is the author's job: a kit component's behaviour library sets attributes such as `data-open` or `data-starting-style`, and hand-written markup that wants those styles has to set them itself. And coverage is still being extended: `components.css` currently holds card, container, badge, button, button group, copy button, input, input adornment, text area, label, error text, help text, section and scroll-to-top, and per-component stylesheets under `css/` exist so far for button and modal. The aim is every component, with calendar and icons as exceptions because their markup comes from React.
+State is the author's job: a kit component's behaviour library sets attributes such as `data-open` or `data-starting-style`, and hand-written markup that wants those styles has to set them itself. The demo in `apps/html` does this for a modal in a few lines of script.
+
+Some components build on another's classes, as the kit's own components do. A text area is an input with a few adjustments, so it carries both sets: `infonomic-input infonomic-input-filled infonomic-input-primary infonomic-text-area infonomic-text-area-filled`. The contract lists this under `composes`, and a host loading stylesheets one at a time needs `css/input.css` as well as `css/text-area.css`.
+
+Every component is covered except two whose markup is produced by React: the calendar (its classes map onto the DOM that `react-day-picker` renders) and the icons. The file name under `css/` is the component's module name: `button`, `combo-button`, `text-area`, `radio-group`, `drawer` and so on. Each component's parts, classes and states are listed in its contract, `src/**/<name>.contract.ts`.
 
 ## CSS cascade layers
 
@@ -331,9 +336,9 @@ stylesheets still carry `.infonomic-*` names that are due to be renamed.
 
 ## Using the kit with other frameworks
 
-The kit's styling is being separated from its React components, so that another framework, or a behaviour library other than Base UI, can use the same stylesheets. This is experimental and so far covers Button and Modal.
+The kit's styling is being separated from its React components, so that another framework, or a behaviour library other than Base UI, can use the same stylesheets. This is experimental. Contracts and stylesheets exist for every component except the calendar and icons; class helpers so far cover Button and Modal.
 
-Each covered component has a framework-neutral entry with no React in it:
+A component with class helpers has a framework-neutral entry with no React in it:
 
 ```ts
 import { buttonClasses, buttonContract, buttonStyles } from '@infonomic/uikit/classes/button'
@@ -348,7 +353,7 @@ modalClasses.backdrop
 
 - `<name>Classes` returns the complete class attribute for the component or one of its parts: the plain `infonomic-*` hook followed by the generated CSS Module classes. A component that takes intent, variant or size has a function; one that only has parts has a map.
 - `<name>Styles` is the raw class map, with exact keys.
-- `<name>Contract` describes the anatomy: each part, its plain class, and the state attributes and CSS variables the stylesheet expects the behaviour layer to set on it.
+- `<name>Contract` describes the anatomy: each part, its plain class and module class, the classes for each option, and the state attributes and CSS variables the stylesheet expects the behaviour layer to set on it. For a component without helpers yet, the contract is in the source at `src/**/<name>.contract.ts`.
 
 Importing an entry loads that component's stylesheet through your bundler. The stylesheet alone is at `@infonomic/uikit/css/<name>.css`.
 

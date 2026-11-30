@@ -86,6 +86,17 @@ stylesheet. The invariants:
   :global(.infonomic-modal-backdrop)[data-starting-style] { ... }
   ```
 
+- **Every CSS module has a contract**, `<name>.contract.ts` beside it, except the
+  calendar and icons, whose markup comes from React. It maps each module class to
+  its plain class and lists the states and variables each part reads. When you
+  add or rename a class, a state or an adapter-supplied variable, update the
+  contract in the same change; three guards compare it with the stylesheet in
+  both directions (`plain-class-coverage`, `anatomy-contract`, `class-output`).
+  A plain selector must use documented `infonomic-*` classes only:
+  `.infonomic-toast-viewport.top-right` is a bug, not a hook.
+- In a CSS module, write a shared (global) keyframe name as
+  `animation-name: global(name)`. A bare name is rewritten to a local, hashed
+  one, even inside a custom property.
 - **Components attach the plain hook** (`infonomic-<component>-<part>`) to every
   documented part, beside the module class. Hosts target these names from
   `@layer overrides`; removing or renaming one is a breaking change.
