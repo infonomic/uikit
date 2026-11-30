@@ -34,7 +34,7 @@ For components - this means the full layer order appears at the top of each CSS 
 
 Styling follows one rule: **classes carry what the author chooses, and data attributes carry what the behaviour layer reports.** Intent, variant and size are classes. Open, checked, highlighted, disabled and similar states are styled through the data attributes and CSS variables that [Base UI](https://base-ui.com/) sets on each part. Base UI's part anatomy is our blueprint for component structure, which is what lets the same stylesheet serve another behaviour library that follows it.
 
-Every documented part of a component has a stable, readable class beside its generated CSS Module class - `infonomic-button`, `infonomic-button-outlined`, `infonomic-modal-backdrop` and so on. The kit's stylesheets style these names for every component except the calendar and icons; the React components do not yet put every one of them on their elements (see [Plain HTML and class hooks](#plain-html-and-class-hooks)). The hooks serve two purposes. A host can target them from its `overrides` layer to restyle a kit component. And they work on their own: hand-written markup such as `<a class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">` is styled like the kit's `Button`, with no component and no framework. See [Plain HTML and class hooks](#plain-html-and-class-hooks).
+Every documented part of a component has a stable, readable class beside its generated CSS Module class - `infonomic-button`, `infonomic-button-outlined`, `infonomic-modal-backdrop` and so on. The kit's stylesheets style these names for every component except the calendar and icons, and the React and Astro components put each one on the element it belongs to (see [Plain HTML and class hooks](#plain-html-and-class-hooks)). The hooks serve two purposes. A host can target them from its `overrides` layer to restyle a kit component. And they work on their own: hand-written markup such as `<a class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">` is styled like the kit's `Button`, with no component and no framework. See [Plain HTML and class hooks](#plain-html-and-class-hooks).
 
 We also highly value the option to 'tell' components to ignore or override a top-level theme decision of light or dark. There is an intentionally duplicated `.not-dark` class selector in our functional tokens file. Being able to use `.not-dark` means that we can override components that need to be in 'dark mode' on an otherwise 'light theme', or that need to be in `.not-dark` mode on an otherwise 'dark theme'.
 
@@ -170,7 +170,7 @@ A label, help text or error text takes the size of its field with a size class: 
 
 Disabled styles match the native `disabled` attribute and, for an element that has none, `data-disabled`.
 
-Every component is covered except two whose markup is produced by React: the calendar (its classes map onto the DOM that `react-day-picker` renders) and the icons. The file name under `css/` is the component's module name: `button`, `combo-button`, `text-area`, `radio-group`, `drawer` and so on. Each component's parts, classes and states are listed in its contract, `src/**/<name>.contract.ts`.
+The file name under `css/` is the component's module name; [the full list](#covered-components) is below. Three things the React entry exports are not covered, because their markup or styling is React's: the calendar (its classes map onto the DOM that `react-day-picker` renders), the icons, and `FadeInLift` (an animation wrapper styled by a global stylesheet). Each component's parts, classes and states are listed in its contract, `src/**/<name>.contract.ts`.
 
 ## CSS cascade layers
 
@@ -343,7 +343,7 @@ stylesheets still carry `.infonomic-*` names that are due to be renamed.
 
 ## Using the kit with other frameworks
 
-The kit's styling is separate from its React components, so that another framework, or a behaviour library other than Base UI, can use the same stylesheets. Every component except the calendar and the icons has a contract, a stylesheet entry and class helpers. The date picker's helpers cover the parts around the calendar (field, popup, time picker, actions); the calendar grid and date selection are React-specific.
+The kit's styling is separate from its React components, so that another framework, or a behaviour library other than Base UI, can use the same stylesheets. Each of the 42 component modules listed under [Covered components](#covered-components) has a contract, a stylesheet entry and class helpers. The calendar, the icons and `FadeInLift` have none and stay React-only. The date picker's helpers cover the parts around the calendar (field, popup, time picker, actions); the calendar grid and date selection are React-specific.
 
 Each component has a framework-neutral entry with no React in it, named after its module as the `css/` entries are (`classes/combo-button`, `classes/text-area`, `classes/radio-group`):
 
@@ -375,7 +375,15 @@ loaderRingVariables({ size: 24, color: 'red' })
 - `<name>Styles` is the raw class map, with exact keys.
 - `<name>Contract` describes the anatomy: each part and what it is, its plain class and module class, the classes for each option, the parts of other components it is used with (`composes`), and the state attributes and CSS variables the stylesheet expects the behaviour layer to set. A state the stylesheet reads on an element inside a part, with `:has()`, is listed under `descendantStates` with the part that carries it.
 
-Where a part is another component, use both helpers, as the kit's own components do. A select's trigger and a copy button are Buttons, so they take `buttonClasses(...)`; an input's label is a Label, so it takes `labelClasses.root({ size })` and `inputClasses.label`. A text area is the exception: `textAreaClasses` already includes the Input classes it needs.
+Where a part is another component, use both helpers, as the kit's own components do. A select's trigger and a copy button are Buttons, so they take `buttonClasses(...)`; an input's label is a Label, so it takes `labelClasses.root({ size })` and `inputClasses.label`. A text area is the exception: `textAreaClasses` already includes the Input classes it needs, and importing `classes/text-area` loads the Input stylesheet as well as its own.
+
+### Covered components
+
+These are the names to use in `@infonomic/uikit/classes/<name>` and `@infonomic/uikit/css/<name>.css`. A name is a stylesheet module, so one can hold several React components: `control-buttons` is `PlayButton`, `StopButton` and `DirectionalButton`, and `ellipses`, `ring` and `spinner` are the three loaders.
+
+`accordion`, `alert`, `autocomplete`, `avatar`, `badge`, `button`, `button-group`, `card`, `checkbox`, `checkbox-group`, `chip`, `combo-button`, `container`, `control-buttons`, `copy-button`, `datepicker`, `drawer`, `dropdown`, `ellipses`, `error-text`, `hamburger`, `help-text`, `input`, `input-adornment`, `input-password`, `label`, `modal`, `pagination`, `radio-group`, `ring`, `scroll-area`, `scroll-to-top`, `section`, `select`, `shimmer`, `spinner`, `table`, `tabs`, `text-area`, `timeline`, `toast`, `tooltip`.
+
+`IconButton` uses `button`. Not covered, and React-only: the calendar, the icons and `FadeInLift`.
 
 Importing an entry loads that component's stylesheet through your bundler. The stylesheet alone is at `@infonomic/uikit/css/<name>.css`.
 
@@ -393,7 +401,7 @@ The first adapter is an experiment with [Effect UI](https://github.com/Effect-TS
 
 **New**
 
-- `@infonomic/uikit/classes/<name>` and `@infonomic/uikit/css/<name>.css` for every component except the calendar and icons.
+- `@infonomic/uikit/classes/<name>` and `@infonomic/uikit/css/<name>.css` for the 42 modules listed under [Covered components](#covered-components).
 - `./components.css` now holds every component's stylesheet (42, where it held 14), and is about 110 kB minified, up from 30 kB. A host that wants less should import the `css/` entries it uses.
 - React and Astro components emit every documented `infonomic-*` hook. Astro components keep the bare class names they emitted before (`button`, `input`, `checkbox`, the option values) and add the documented ones.
 - `Label` takes a `size` (`sm`, `md`, `lg`), and Astro `HelpText` and `ErrorText` do too.
