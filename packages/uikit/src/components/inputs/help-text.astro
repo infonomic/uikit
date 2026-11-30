@@ -1,13 +1,15 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
-import styles from './help-text.module.css'
+import { helpTextClasses } from './help-text.classes.js'
 
 interface Props extends HTMLAttributes<'p'> {
   text: string
+  /** The size of the field the text belongs to. */
+  size?: 'sm' | 'md' | 'lg'
   class?: string
 }
 
-const { class: className, text, ...rest } = Astro.props as Props
+const { class: className, text, size, ...rest } = Astro.props as Props
 ---
 
-<p class:list={['help-text', styles.text, className]} {...rest}>{text}</p>
+<p class:list={['help-text', helpTextClasses({ size }), className]} {...rest}>{text}</p>

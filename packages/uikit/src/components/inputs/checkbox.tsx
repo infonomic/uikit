@@ -6,7 +6,7 @@ import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox'
 import cx from 'clsx'
 
 import { CheckIcon } from '../../icons/check-icon'
-import styles from './checkbox.module.css'
+import { checkboxClasses } from './checkbox.classes.js'
 import { ErrorText } from './error-text.jsx'
 import { HelpText } from './help-text.jsx'
 import type { Intent, Size, Variant } from './@types/checkbox.js'
@@ -56,12 +56,8 @@ export const Checkbox = function Checkbox({
   ref?: React.RefObject<HTMLButtonElement>
 }): React.JSX.Element {
   return (
-    <div className={cx('infonomic-checkbox-container', styles.container, containerClasses)}>
-      <div
-        className={cx('infonomic-checkbox-component', styles.component, componentClasses, {
-          [styles.reverse]: reverse,
-        })}
-      >
+    <div className={cx(checkboxClasses.container, containerClasses)}>
+      <div className={cx(checkboxClasses.component({ reverse }), componentClasses)}>
         <CheckboxPrimitive.Root
           ref={ref}
           id={id}
@@ -69,38 +65,30 @@ export const Checkbox = function Checkbox({
           nativeButton
           render={<button type="button" />}
           className={cx(
-            'infonomic-checkbox',
-            `infonomic-checkbox-${variant}`,
-            `infonomic-checkbox-${size}`,
-            `infonomic-checkbox-${intent}`,
-            styles.checkbox,
-            styles[variant],
-            styles[size],
-            styles[intent],
+            checkboxClasses.root({ variant, size, intent }),
             checkBoxClasses,
             className
           )}
           {...rest}
         >
-          <CheckboxPrimitive.Indicator
-            keepMounted
-            className={cx('infonomic-checkbox-indicator', styles.indicator)}
-          >
-            <CheckIcon className={styles.icon} />
+          <CheckboxPrimitive.Indicator keepMounted className={checkboxClasses.indicator}>
+            <CheckIcon className={checkboxClasses.icon} />
           </CheckboxPrimitive.Indicator>
         </CheckboxPrimitive.Root>
 
         {label != null && (
-          <label
-            htmlFor={id}
-            className={cx('infonomic-checkbox-label', styles.label, labelClasses)}
-          >
+          <label htmlFor={id} className={cx(checkboxClasses.label, labelClasses)}>
             {label}
           </label>
         )}
       </div>
       {error ? (
-        <ErrorText id={`error-for-${id}`} size={size} text={errorText ?? helpText} />
+        <ErrorText
+          className={checkboxClasses.errorText}
+          id={`error-for-${id}`}
+          size={size}
+          text={errorText ?? helpText}
+        />
       ) : (
         helpText?.length > 0 && <HelpText size={size} text={helpText} />
       )}

@@ -15,7 +15,7 @@ interface Props extends HTMLAttributes<'button'>, Omit<HTMLAttributes<'a'>, 'typ
 }
 
 // import Ripple from 'material-ripple-effects' // Commented out as this is React specific
-import styles from './button.module.css'
+import { buttonClasses } from './button.classes.js'
 
 const {
   variant = 'filled',
@@ -51,11 +51,7 @@ const componentType = href ? 'a' : as
         variant,
         size,
         intent,
-        styles.button,
-        styles[variant],
-        styles[size],
-        styles[intent],
-        { [styles.fullWidth]: fullWidth },
+        buttonClasses({ variant, size, intent, fullWidth }),
         className
       ]}
       {...rest}
@@ -71,11 +67,7 @@ const componentType = href ? 'a' : as
         variant,
         size,
         intent,
-        styles.button,
-        styles[variant],
-        styles[size],
-        styles[intent],
-        { [styles.fullWidth]: fullWidth },
+        buttonClasses({ variant, size, intent, fullWidth }),
         className
       ]}
       {...rest}

@@ -38,8 +38,10 @@
       outline-color var(--transition-normal);
   }
 
+  .chip[data-disabled],
   .chip:disabled,
   .chip[disabled],
+  :global(.infonomic-chip)[data-disabled],
   :global(.infonomic-chip):disabled,
   :global(.infonomic-chip)[disabled] {
     pointer-events: none;
@@ -148,8 +150,10 @@
     --ring-color: var(--chip-ring-color);
   }
 
+  .filled[data-disabled],
   .filled:disabled,
   .filled[disabled],
+  :global(.infonomic-chip-filled)[data-disabled],
   :global(.infonomic-chip-filled):disabled,
   :global(.infonomic-chip-filled)[disabled] {
     background-color: var(
@@ -183,8 +187,10 @@
     --ring-color: var(--chip-ring-color);
   }
 
+  .filled-weak[data-disabled],
   .filled-weak:disabled,
   .filled-weak[disabled],
+  :global(.infonomic-chip-filled-weak)[data-disabled],
   :global(.infonomic-chip-filled-weak):disabled,
   :global(.infonomic-chip-filled-weak)[disabled] {
     background-color: var(
@@ -207,8 +213,10 @@
     background-color: var(--chip-variant-outlined);
   }
 
+  .outlined[data-disabled],
   .outlined:disabled,
   .outlined[disabled],
+  :global(.infonomic-chip-outlined)[data-disabled],
   :global(.infonomic-chip-outlined):disabled,
   :global(.infonomic-chip-outlined)[disabled] {
     border-color: var(
@@ -239,8 +247,10 @@
     color: var(--chip-variant-text-foreground);
   }
 
+  .text[data-disabled],
   .text:disabled,
   .text[disabled],
+  :global(.infonomic-chip-text)[data-disabled],
   :global(.infonomic-chip-text):disabled,
   :global(.infonomic-chip-text)[disabled] {
     color: oklch(from var(--chip-variant-text-foreground) calc(l * 1.5) calc(c * 0.5) h);
@@ -284,6 +294,11 @@
     --chip-variant-outlined-border-disabled: var(--stroke-primary-disabled);
     --chip-variant-outlined-foreground: var(--text-on-primary-outlined);
     --chip-variant-outlined-foreground-disabled: var(--text-on-primary-outlined-disabled);
+
+    /* Text */
+    --chip-variant-text: var(--fill-primary-text);
+    --chip-variant-text-hover: var(--fill-primary-text-hover);
+    --chip-variant-text-foreground: var(--text-primary);
   }
 
   .secondary,
@@ -311,6 +326,11 @@
     --chip-variant-outlined-border-disabled: var(--stroke-secondary-disabled);
     --chip-variant-outlined-foreground: var(--text-on-secondary-outlined);
     --chip-variant-outlined-foreground-disabled: var(--text-on-secondary-outlined-disabled);
+
+    /* Text */
+    --chip-variant-text: var(--fill-secondary-text);
+    --chip-variant-text-hover: var(--fill-secondary-text-hover);
+    --chip-variant-text-foreground: var(--text-secondary);
   }
 
   .noeffect,
@@ -338,6 +358,11 @@
     --chip-variant-outlined-border-disabled: var(--stroke-noeffect-disabled);
     --chip-variant-outlined-foreground: var(--text-on-noeffect-outlined);
     --chip-variant-outlined-foreground-disabled: var(--text-on-noeffect-outlined-disabled);
+
+    /* Text */
+    --chip-variant-text: var(--fill-noeffect-text);
+    --chip-variant-text-hover: var(--fill-noeffect-text-hover);
+    --chip-variant-text-foreground: var(--text-noeffect);
   }
 
   .success,
@@ -365,6 +390,11 @@
     --chip-variant-outlined-border-disabled: var(--stroke-success-disabled);
     --chip-variant-outlined-foreground: var(--text-on-success-outlined);
     --chip-variant-outlined-foreground-disabled: var(--text-on-success-outlined-disabled);
+
+    /* Text */
+    --chip-variant-text: var(--fill-success-text);
+    --chip-variant-text-hover: var(--fill-success-text-hover);
+    --chip-variant-text-foreground: var(--text-success);
   }
 
   .info,
@@ -392,6 +422,11 @@
     --chip-variant-outlined-border-disabled: var(--stroke-info-disabled);
     --chip-variant-outlined-foreground: var(--text-on-info-outlined);
     --chip-variant-outlined-foreground-disabled: var(--text-on-info-outlined-disabled);
+
+    /* Text */
+    --chip-variant-text: var(--fill-info-text);
+    --chip-variant-text-hover: var(--fill-info-text-hover);
+    --chip-variant-text-foreground: var(--text-info);
   }
 
   .warning,
@@ -419,6 +454,11 @@
     --chip-variant-outlined-border-disabled: var(--stroke-warning-disabled);
     --chip-variant-outlined-foreground: var(--text-on-warning-outlined);
     --chip-variant-outlined-foreground-disabled: var(--text-on-warning-outlined-disabled);
+
+    /* Text */
+    --chip-variant-text: var(--fill-warning-text);
+    --chip-variant-text-hover: var(--fill-warning-text-hover);
+    --chip-variant-text-foreground: var(--text-warning);
   }
 
   .danger,
@@ -446,5 +486,10 @@
     --chip-variant-outlined-border-disabled: var(--stroke-danger-disabled);
     --chip-variant-outlined-foreground: var(--text-on-danger-outlined);
     --chip-variant-outlined-foreground-disabled: var(--text-on-danger-outlined-disabled);
+
+    /* Text */
+    --chip-variant-text: var(--fill-danger-text);
+    --chip-variant-text-hover: var(--fill-danger-text-hover);
+    --chip-variant-text-foreground: var(--text-danger);
   }
 }

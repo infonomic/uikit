@@ -9,7 +9,7 @@ interface Props extends HTMLAttributes<'button'>, Omit<HTMLAttributes<'a'>, 'typ
   as?: 'div' | 'a'
 }
 
-import styles from './card.module.css'
+import { cardClasses } from './card.classes.js'
 
 const {
   class: className,
@@ -28,13 +28,13 @@ const componentType = href != null ? 'a' : as
     <a
       href={href}
       target={target}
-      class:list={[styles.card, { [styles['card-hover']]: hover }, className]}
+      class:list={[cardClasses.root({ hover: hover === true }), className]}
       {...rest}
     >
       <slot />
     </a>
   ) : (
-    <div class:list={[styles.card, { [styles['card-hover']]: hover }, className]} {...rest}>
+    <div class:list={[cardClasses.root({ hover: hover === true }), className]} {...rest}>
       <slot />
     </div>
   )

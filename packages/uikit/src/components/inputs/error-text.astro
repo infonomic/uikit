@@ -1,14 +1,16 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
-import styles from './error-text.module.css'
+import { errorTextClasses } from './error-text.classes.js'
 
 interface Props extends HTMLAttributes<'p'> {
   id: string
   text: string
+  /** The size of the field the text belongs to. */
+  size?: 'sm' | 'md' | 'lg'
   class?: string
 }
 
-const { id, class: className, text, ...rest } = Astro.props as Props
+const { id, class: className, text, size, ...rest } = Astro.props as Props
 ---
 
-<p id={id} class:list={['error-text', styles.text, className]} {...rest}>{text}</p>
+<p id={id} class:list={['error-text', errorTextClasses({ size }), className]} {...rest}>{text}</p>

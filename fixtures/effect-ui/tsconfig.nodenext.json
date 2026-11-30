@@ -1,0 +1,10 @@
+{
+  // The kit's published types must also resolve for a consumer on Node's own
+  // module resolution, not only a bundler's. Checks the type assertions alone.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext"
+  },
+  "include": ["src/types.check.ts"]
+}

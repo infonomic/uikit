@@ -27,18 +27,18 @@
 
   .pagination-items.dashboard li,
   .pagination-items.default li,
-  :global(.infonomic-pagination-items.dashboard) li,
-  :global(.infonomic-pagination-items.default) li {
+  :global(.infonomic-pagination-items.infonomic-pagination-dashboard) li,
+  :global(.infonomic-pagination-items.infonomic-pagination-default) li {
     margin-right: -1px;
   }
 
   .pagination-items.classic li,
-  :global(.infonomic-pagination-items.classic) li {
+  :global(.infonomic-pagination-items.infonomic-pagination-classic) li {
     margin-right: 0;
   }
 
   .pagination-items.classic,
-  :global(.infonomic-pagination-items.classic) {
+  :global(.infonomic-pagination-items.infonomic-pagination-classic) {
     gap: 6px;
   }
 
@@ -51,7 +51,37 @@
   .last-button.dashboard.rounded-left,
   .last-button.default.rounded-left,
   .next-button.dashboard.rounded-left,
-  .next-button.default.rounded-left {
+  .next-button.default.rounded-left,
+  :global(
+    .infonomic-pagination-number-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-number-button.infonomic-pagination-default.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-first-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-first-button.infonomic-pagination-default.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-previous-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-previous-button.infonomic-pagination-default.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-last-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-last-button.infonomic-pagination-default.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-next-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-left
+  ),
+  :global(
+    .infonomic-pagination-next-button.infonomic-pagination-default.infonomic-pagination-rounded-left
+  ) {
     border-top-left-radius: var(--border-radius-sm);
     border-bottom-left-radius: var(--border-radius-sm);
   }
@@ -65,7 +95,37 @@
   .last-button.dashboard.rounded-right,
   .last-button.default.rounded-right,
   .next-button.dashboard.rounded-right,
-  .next-button.default.rounded-right {
+  .next-button.default.rounded-right,
+  :global(
+    .infonomic-pagination-number-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-number-button.infonomic-pagination-default.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-first-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-first-button.infonomic-pagination-default.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-previous-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-previous-button.infonomic-pagination-default.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-last-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-last-button.infonomic-pagination-default.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-next-button.infonomic-pagination-dashboard.infonomic-pagination-rounded-right
+  ),
+  :global(
+    .infonomic-pagination-next-button.infonomic-pagination-default.infonomic-pagination-rounded-right
+  ) {
     border-top-right-radius: var(--border-radius-sm);
     border-bottom-right-radius: var(--border-radius-sm);
   }
@@ -75,7 +135,13 @@
   .next-button,
   .previous-button,
   .first-button,
-  .number-button {
+  .number-button,
+  :global(.infonomic-pagination-ellipses),
+  :global(.infonomic-pagination-last-button),
+  :global(.infonomic-pagination-next-button),
+  :global(.infonomic-pagination-previous-button),
+  :global(.infonomic-pagination-first-button),
+  :global(.infonomic-pagination-number-button) {
     margin-left: 0;
     display: flex;
     align-items: center;
@@ -91,12 +157,18 @@
   .previous-button,
   .last-button,
   .next-button,
-  .first-button {
+  .first-button,
+  :global(.infonomic-pagination-previous-button),
+  :global(.infonomic-pagination-last-button),
+  :global(.infonomic-pagination-next-button),
+  :global(.infonomic-pagination-first-button) {
     width: 38px;
   }
 
   .ellipses,
-  .number-button {
+  .number-button,
+  :global(.infonomic-pagination-ellipses),
+  :global(.infonomic-pagination-number-button) {
     min-width: 42px;
   }
 
@@ -104,36 +176,64 @@
   .next-button:hover,
   .number-button:hover,
   .previous-button:hover,
-  .first-button:hover {
+  .first-button:hover,
+  :global(.infonomic-pagination-last-button):hover,
+  :global(.infonomic-pagination-next-button):hover,
+  :global(.infonomic-pagination-number-button):hover,
+  :global(.infonomic-pagination-previous-button):hover,
+  :global(.infonomic-pagination-first-button):hover {
     color: var(--text-on-primary-strong);
     background-color: var(--fill-primary-strong);
   }
 
+  .last-button[data-disabled],
   .last-button:disabled,
   .last-button[disabled],
+  .next-button[data-disabled],
   .next-button:disabled,
   .next-button[disabled],
+  .number-button[data-disabled],
   .number-button:disabled,
   .number-button[disabled],
+  .previous-button[data-disabled],
   .previous-button:disabled,
   .previous-button[disabled],
+  .first-button[data-disabled],
   .first-button:disabled,
-  .first-button[disabled] {
+  .first-button[disabled],
+  :global(.infonomic-pagination-last-button)[data-disabled],
+  :global(.infonomic-pagination-last-button):disabled,
+  :global(.infonomic-pagination-last-button)[disabled],
+  :global(.infonomic-pagination-next-button)[data-disabled],
+  :global(.infonomic-pagination-next-button):disabled,
+  :global(.infonomic-pagination-next-button)[disabled],
+  :global(.infonomic-pagination-number-button)[data-disabled],
+  :global(.infonomic-pagination-number-button):disabled,
+  :global(.infonomic-pagination-number-button)[disabled],
+  :global(.infonomic-pagination-previous-button)[data-disabled],
+  :global(.infonomic-pagination-previous-button):disabled,
+  :global(.infonomic-pagination-previous-button)[disabled],
+  :global(.infonomic-pagination-first-button)[data-disabled],
+  :global(.infonomic-pagination-first-button):disabled,
+  :global(.infonomic-pagination-first-button)[disabled] {
     cursor: default;
   }
 
-  .number-button.active {
+  .number-button.active,
+  :global(.infonomic-pagination-number-button.infonomic-pagination-active) {
     color: var(--text-on-primary-strong);
     background-color: var(--fill-primary-strong);
   }
 
   /* Opinionated mobile */
-  .mobile-toggle {
+  .mobile-toggle,
+  :global(.infonomic-pagination-mobile-toggle) {
     display: none;
   }
 
   @media (min-width: 40rem) {
-    .mobile-toggle {
+    .mobile-toggle,
+    :global(.infonomic-pagination-mobile-toggle) {
       display: flex;
     }
   }
@@ -145,7 +245,13 @@
     .next-button,
     .last-button,
     .previous-button,
-    .first-button {
+    .first-button,
+    :global(.infonomic-pagination-ellipses),
+    :global(.infonomic-pagination-number-button),
+    :global(.infonomic-pagination-next-button),
+    :global(.infonomic-pagination-last-button),
+    :global(.infonomic-pagination-previous-button),
+    :global(.infonomic-pagination-first-button) {
       border-color: var(--border-color);
     }
   }

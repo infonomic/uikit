@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'astro/types'
 import type { Intent, Size, Variant } from './@types/button.js'
 import Button from './button.astro'
 
-import styles from './button.module.css'
+import { buttonStyles as styles } from './button.classes.js'
 
 interface Props extends HTMLAttributes<'button'>, Omit<HTMLAttributes<'a'>, 'type'> {
   variant?: Variant
@@ -37,8 +37,8 @@ const {
     variant,
     size,
     intent,
-    { [styles.square]: square },
-    { [styles.round]: !square && round },
+    { 'infonomic-button-square': square, [styles.square]: square },
+    { 'infonomic-button-round': !square && round, [styles.round]: !square && round },
     className
   ]}
   {...rest}

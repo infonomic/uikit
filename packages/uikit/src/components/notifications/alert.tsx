@@ -11,7 +11,7 @@ import { InfoIcon } from '../../icons/info-icon'
 import { SuccessIcon } from '../../icons/success-icon'
 import { WarningIcon } from '../../icons/warning-icon'
 import { Button } from '../button/button.js'
-import styles from './alert.module.css'
+import { alertClasses } from './alert.classes.js'
 import type { Intent } from './@types/alert.js'
 
 export interface AlertProps {
@@ -47,7 +47,9 @@ export const Alert = function Alert({
   const [show, setShow] = useState(true)
   const [fade, setFade] = useState(false)
 
-  const Icon = alertIcons[intent as keyof typeof alertIcons]
+  // `noeffect` is neutral and has no status icon, so there may be none to render.
+  const Icon: (typeof alertIcons)[keyof typeof alertIcons] | undefined =
+    alertIcons[intent as keyof typeof alertIcons]
 
   const handleOnClose = (): void => {
     setFade(true)
@@ -63,25 +65,12 @@ export const Alert = function Alert({
   if (show === false) return null
 
   return (
-    <div
-      ref={ref}
-      className={cx(
-        'infonomic-alert',
-        `infonomic-alert-${intent}`,
-        styles.alert,
-        styles[intent],
-        className,
-        {
-          [styles.fade]: fade,
-        }
-      )}
-      {...rest}
-    >
+    <div ref={ref} className={cx(alertClasses.root({ intent, fade }), className)} {...rest}>
       {title != null ? (
-        <div className={cx('infonomic-alert-with-title', styles['alert-with-title'])}>
-          <div className={cx('infonomic-alert-header', styles.header)}>
-            {icon && <Icon className={cx('infonomic-alert-icon', styles.icon)} />}
-            <div className={cx('infonomic-alert-title', styles.title)}>
+        <div className={alertClasses.withTitle}>
+          <div className={alertClasses.header}>
+            {icon && Icon != null && <Icon className={alertClasses.icon} />}
+            <div className={alertClasses.title}>
               <span>{title}</span>
             </div>
             {close === true && (
@@ -89,7 +78,7 @@ export const Alert = function Alert({
                 intent={intent}
                 variant="filled"
                 aria-label="Close"
-                className={cx('infonomic-alert-close', styles.close)}
+                className={alertClasses.close}
                 type="button"
                 onClick={handleOnClose}
                 {...rest}
@@ -98,18 +87,18 @@ export const Alert = function Alert({
               </Button>
             )}
           </div>
-          <div className={cx('infonomic-alert-content', styles.content)}>{children}</div>
+          <div className={alertClasses.content}>{children}</div>
         </div>
       ) : (
         <>
-          {icon && <Icon className={cx('infonomic-alert-icon', styles.icon)} />}
-          <div className={cx('infonomic-alert-content', styles.content)}>{children}</div>
+          {icon && Icon != null && <Icon className={alertClasses.icon} />}
+          <div className={alertClasses.content}>{children}</div>
           {close === true && (
             <Button
               intent={intent}
               variant="filled"
               aria-label="Close"
-              className={cx('infonomic-alert-close', styles.close)}
+              className={alertClasses.close}
               type="button"
               onClick={handleOnClose}
               {...rest}

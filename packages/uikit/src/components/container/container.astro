@@ -3,11 +3,11 @@ interface Props {
   class?: string
 }
 
-import styles from './container.module.css'
+import { containerClasses } from './container.classes.js'
 
 const { class: className, ...rest } = Astro.props as Props
 ---
 
-<div class:list={[styles.container, className]} {...rest}>
+<div class:list={[containerClasses.root, className]} {...rest}>
   <slot />
 </div>

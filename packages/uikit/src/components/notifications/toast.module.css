@@ -131,16 +131,28 @@
   @media (min-width: 48rem) {
     .viewport.top-right .root[data-starting-style],
     .viewport.bottom-right .root[data-starting-style],
-    :global(.infonomic-toast-viewport.top-right .infonomic-toast-root[data-starting-style]),
-    :global(.infonomic-toast-viewport.bottom-right .infonomic-toast-root[data-starting-style]) {
+    :global(
+        .infonomic-toast-viewport.infonomic-toast-top-right
+          .infonomic-toast-root[data-starting-style]
+      ),
+    :global(
+        .infonomic-toast-viewport.infonomic-toast-bottom-right
+          .infonomic-toast-root[data-starting-style]
+      ) {
       opacity: 0;
       transform: translateX(calc(100% + var(--viewport-padding)));
     }
 
     .viewport.top-left .root[data-starting-style],
     .viewport.bottom-left .root[data-starting-style],
-    :global(.infonomic-toast-viewport.top-left .infonomic-toast-root[data-starting-style]),
-    :global(.infonomic-toast-viewport.bottom-left .infonomic-toast-root[data-starting-style]) {
+    :global(
+        .infonomic-toast-viewport.infonomic-toast-top-left
+          .infonomic-toast-root[data-starting-style]
+      ),
+    :global(
+        .infonomic-toast-viewport.infonomic-toast-bottom-left
+          .infonomic-toast-root[data-starting-style]
+      ) {
       opacity: 0;
       transform: translateX(calc(-100% - var(--viewport-padding)));
     }

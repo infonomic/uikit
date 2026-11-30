@@ -171,9 +171,6 @@ importers:
       motion:
         specifier: ^14.14.0
         version: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      npm-run-all:
-        specifier: ^4.1.5
-        version: 4.1.5
       prism-react-renderer:
         specifier: ^2.4.1
         version: 2.4.1(react@19.3.1)
@@ -247,6 +244,9 @@ importers:
       lightningcss-cli:
         specifier: ^1.33.0
         version: 1.33.0
+      npm-run-all:
+        specifier: ^4.1.5
+        version: 4.1.5
       postcss:
         specifier: ^8.5.33
         version: 8.5.33

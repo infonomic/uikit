@@ -30,15 +30,54 @@
         <form class="flex flex-column gap-4" style="max-width: 450px;">
           <input name="name" type="text" class="infonomic-input infonomic-input-outlined infonomic-input-primary infonomic-input-md"
             placeholder="Enter your name..." />
-          <textarea name="message" class="infonomic-input infonomic-input-outlined infonomic-input-primary infonomic-text-area" rows="4"
+          <textarea name="message" class="infonomic-input infonomic-input-outlined infonomic-input-primary infonomic-text-area infonomic-text-area-outlined" rows="4"
             placeholder="Enter your text here..."></textarea>
           <div class="actions">
             <button type="button" class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">Save</button>
           </div>
         </form>
+
+        <h2>Plain classes</h2>
+        <p>Everything on this page is hand-written markup using the kit's <code>infonomic-*</code> classes. There are
+          no components and no framework. State comes from the same data attributes a kit component's behaviour
+          library would set, written here by a few lines of script.</p>
+        <p class="flex gap-2" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <span class="infonomic-badge infonomic-badge-primary">Primary</span>
+          <span class="infonomic-badge infonomic-badge-secondary">Secondary</span>
+          <span class="infonomic-badge infonomic-badge-success">Success</span>
+          <span class="infonomic-badge infonomic-badge-warning">Warning</span>
+          <span class="infonomic-badge infonomic-badge-danger">Danger</span>
+        </p>
+        <p style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" class="infonomic-button infonomic-button-outlined infonomic-button-secondary infonomic-button-md">Outlined</button>
+          <button type="button" class="infonomic-button infonomic-button-filled-weak infonomic-button-success infonomic-button-sm">Filled weak</button>
+          <button type="button" class="infonomic-button infonomic-button-text infonomic-button-danger infonomic-button-lg">Text</button>
+          <button type="button" id="open-modal" class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">Open modal</button>
+        </p>
+        <!-- A text area is an input with adjustments, so it carries the input classes beside its own. -->
+        <textarea class="infonomic-input infonomic-input-filled infonomic-input-primary infonomic-text-area infonomic-text-area-filled" rows="2" placeholder="A filled text area..."></textarea>
       </div>
     </div>
   </main>
+
+  <!-- Modal: the parts and plain classes of the kit's Modal. The script below sets the state attributes. -->
+  <div id="modal" hidden>
+    <div class="infonomic-modal-backdrop" data-starting-style></div>
+    <div class="infonomic-modal-wrapper" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-starting-style>
+      <div class="infonomic-modal-container">
+        <div class="infonomic-modal-header prose">
+          <h2 id="modal-title">Plain-class modal</h2>
+        </div>
+        <div class="infonomic-modal-content">
+          <p>The backdrop and dialog fade because the script adds and removes <code>data-starting-style</code> and
+            <code>data-ending-style</code>, as Base UI does for the React component.</p>
+        </div>
+        <div class="infonomic-modal-actions">
+          <button type="button" id="close-modal" class="infonomic-button infonomic-button-outlined infonomic-button-noeffect infonomic-button-md">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 

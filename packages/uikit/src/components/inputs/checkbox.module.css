@@ -102,19 +102,12 @@
     margin-left: 0.25rem;
     cursor: pointer;
     font-weight: 500;
-    color: var(--label-color);
+    color: var(--label-color, var(--text));
   }
 
   .checkbox[data-disabled] ~ .label,
   :global(.infonomic-checkbox)[data-disabled] ~ :global(.infonomic-checkbox-label) {
     pointer-events: none;
-  }
-
-  .errorText,
-  :global(.infonomic-dropdown-error-text) {
-    margin-top: 0.25rem;
-    font-size: 0.875rem;
-    color: red;
   }
 
   /* Sizes */
@@ -132,7 +125,7 @@
 
   .sm ~ .label,
   :global(.infonomic-checkbox-sm) ~ :global(.infonomic-checkbox-label) {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
   }
 
   .md,
@@ -149,7 +142,7 @@
 
   .md ~ .label,
   :global(.infonomic-checkbox-md) ~ :global(.infonomic-checkbox-label) {
-    font-size: 0.875rem;
+    font-size: 1rem;
   }
 
   .lg,

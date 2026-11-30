@@ -27,6 +27,7 @@
     "build": "run-s build:*",
     "build:clean": "rimraf dist build",
     "build:code": "rslib build",
+    "build:core-exports": "node ./scripts/build-core-exports.js",
     "build:astro": "node ./scripts/build-astro.js",
     "build:css": "lightningcss --bundle ./src/styles/reset.css ./src/styles/styles.css ./src/styles/typography.css --output-dir ./dist/styles",
     "build:minify": "lightningcss --minify ./dist/styles/reset.css ./dist/styles/styles.css ./dist/styles/typography.css --output-dir ./dist/styles",
@@ -77,6 +78,15 @@
       "import": "./dist/styles/components-vanilla.css",
       "default": "./dist/styles/components-vanilla.css"
     },
+    "./classes/*": {
+      "types": "./dist/classes/*.d.ts",
+      "import": "./dist/classes/*.js",
+      "default": "./dist/classes/*.js"
+    },
+    "./css/*.css": {
+      "import": "./dist/css/*.css",
+      "default": "./dist/css/*.css"
+    },
     "./css-layers": {
       "types": "./dist/css-layers.d.ts",
       "import": "./dist/css-layers.js",
@@ -93,7 +103,6 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "motion": "^14.14.0",
-    "npm-run-all": "^4.1.5",
     "prism-react-renderer": "^2.4.1",
     "react-day-picker": "^10.0.2",
     "zod": "^4.6.7",
@@ -120,6 +129,7 @@
     "eslint-plugin-storybook": "^10.6.7",
     "lightningcss": "^1.33.0",
     "lightningcss-cli": "^1.33.0",
+    "npm-run-all": "^4.1.5",
     "postcss": "^8.5.33",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

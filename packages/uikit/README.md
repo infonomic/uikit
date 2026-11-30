@@ -28,13 +28,17 @@ We built this with the following design goals in mind:
 
 ### Other key points:
 
-We use CSS [Cascade layers](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Cascade_layers) via the `@layer` statement at-rule for named layers. This allows all of our CSS to be easily overridden by any consuming client application - since CSS outside any layer automatically has a higher specificity than CSS within a layer. We also carefully order our layers to create our own specificity hierarchy - for example - `@layer infonomic-base, infonomic-utilities, infonomic-theme, infonomic-typography, infonomic-components;`
+We use CSS [Cascade layers](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Cascade_layers) via the `@layer` statement at-rule for named layers. All kit CSS lives in `infonomic-*` layers, in a fixed order shared with the host application and Tailwind, so that a host can restyle a kit component from its own `overrides` layer, and a Tailwind utility applied to an element has the final say, without `!important` and without raising selector specificity. The order and the rules for hosts are set out in [CSS cascade layers](#css-cascade-layers).
 
-For components - this means ensuring that the layer specificity order appears at the top of each CSS module. It acts as a sort of 'preamble' - and it means that the component's bundled CSS will behave correctly when used within the overall UI kit.
+For components - this means the full layer order appears at the top of each CSS module. It acts as a sort of 'preamble' - and it means that a component's CSS behaves correctly whichever stylesheet the browser happens to load first.
+
+Styling follows one rule: **classes carry what the author chooses, and data attributes carry what the behaviour layer reports.** Intent, variant and size are classes. Open, checked, highlighted, disabled and similar states are styled through the data attributes and CSS variables that [Base UI](https://base-ui.com/) sets on each part. Base UI's part anatomy is our blueprint for component structure, which is what lets the same stylesheet serve another behaviour library that follows it.
+
+Every documented part of a component has a stable, readable class beside its generated CSS Module class - `infonomic-button`, `infonomic-button-outlined`, `infonomic-modal-backdrop` and so on. The kit's stylesheets style these names for every component except the calendar and icons; the React components do not yet put every one of them on their elements (see [Plain HTML and class hooks](#plain-html-and-class-hooks)). The hooks serve two purposes. A host can target them from its `overrides` layer to restyle a kit component. And they work on their own: hand-written markup such as `<a class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">` is styled like the kit's `Button`, with no component and no framework. See [Plain HTML and class hooks](#plain-html-and-class-hooks).
 
 We also highly value the option to 'tell' components to ignore or override a top-level theme decision of light or dark. There is an intentionally duplicated `.not-dark` class selector in our functional tokens file. Being able to use `.not-dark` means that we can override components that need to be in 'dark mode' on an otherwise 'light theme', or that need to be in `.not-dark` mode on an otherwise 'dark theme'.
 
-In addition to CSS modules, we're experimenting with an assembled global stylesheet (in a post-build script) that can be used in vanilla HTML/CSS projects.
+The styling is also being made available independently of React, as class helpers and per-component stylesheets that any framework can use. See [Using the kit with other frameworks](#using-the-kit-with-other-frameworks).
 
 ## Design System Architecture
 
@@ -96,6 +100,77 @@ Followed by the below in any of your components or routes where you'd like to im
 ```ts
 import { Button, Card, Container, Section } from '@infonomic/uikit/react'
 ```
+
+### Astro
+
+A subset of components is available as Astro components:
+
+```astro
+---
+import { Button, Card, Container, Section } from '@infonomic/uikit/astro'
+---
+```
+
+An Astro host needs two things in `astro.config.mjs`. The kit ships `.astro` files and CSS imports, so Vite has to bundle it rather than leave it to Node; without `noExternal`, pages fail with `Unknown file extension ".astro"`. And like any host it needs the layer order established first (see [Host integration](#host-integration)):
+
+```js
+import { infonomicLayerOrder } from '@infonomic/uikit/css-layers'
+import { defineConfig } from 'astro/config'
+
+export default defineConfig({
+  vite: {
+    resolve: { noExternal: ['@infonomic/uikit'] },
+    css: { postcss: { plugins: [infonomicLayerOrder()] } },
+  },
+})
+```
+
+```astro
+---
+import { INFONOMIC_LAYER_ORDER } from '@infonomic/uikit/css-layers'
+---
+<head>
+  <style is:inline set:html={INFONOMIC_LAYER_ORDER}></style>
+  ...
+</head>
+```
+
+### Plain HTML and class hooks
+
+The kit's classes work on hand-written markup, with no component and no framework. Load the global stylesheets as above, then the component styles, and use the `infonomic-*` classes:
+
+```css
+@import "@infonomic/uikit/reset.css";
+@import "@infonomic/uikit/styles.css";
+
+/* Every component in one file (about 110 kB minified)... */
+@import "@infonomic/uikit/components.css";
+
+/* ...or one component at a time. */
+@import "@infonomic/uikit/css/button.css";
+@import "@infonomic/uikit/css/modal.css";
+```
+
+```html
+<button type="button" class="infonomic-button infonomic-button-filled infonomic-button-primary infonomic-button-md">
+  Save
+</button>
+```
+
+The class vocabulary follows the component props: `infonomic-<component>` for the part, then `infonomic-<component>-<value>` for each of intent, variant and size.
+
+State is the author's job: a kit component's behaviour library sets attributes such as `data-open` or `data-starting-style`, and hand-written markup that wants those styles has to set them itself. The demo in `apps/html` does this for a modal in a few lines of script.
+
+Some components build on another's classes, as the kit's own components do. The contract lists this under `composes`, and a host loading stylesheets one at a time needs both stylesheets.
+
+- A text area is an input with a few adjustments, so it carries both sets: `infonomic-input infonomic-input-filled infonomic-input-primary infonomic-text-area infonomic-text-area-filled`. It needs `css/input.css` as well as `css/text-area.css`.
+- An input's label is a Label, its help text a HelpText, and a checkbox's error message an ErrorText. Each carries the shared class, which styles it, and the parent's own class, which is a hook for hosts: `infonomic-label infonomic-input-label`, `infonomic-help-text infonomic-input-help-text`, `infonomic-error-text infonomic-checkbox-error-text`.
+
+A label, help text or error text takes the size of its field with a size class: `infonomic-label-sm` beside a small input, for example. Without one a label inherits its font size.
+
+Disabled styles match the native `disabled` attribute and, for an element that has none, `data-disabled`.
+
+Every component is covered except two whose markup is produced by React: the calendar (its classes map onto the DOM that `react-day-picker` renders) and the icons. The file name under `css/` is the component's module name: `button`, `combo-button`, `text-area`, `radio-group`, `drawer` and so on. Each component's parts, classes and states are listed in its contract, `src/**/<name>.contract.ts`.
 
 ## CSS cascade layers
 
@@ -259,8 +334,88 @@ keeps both integrations. After `pnpm build`, `test:css-build` also checks the
 published helper and the first-appearance order of every emitted stylesheet.
 
 The layer prefix is `infonomic-`. The Byline CMS kit (`@byline/ui`) uses the
-same order with the `byline-` prefix; when porting a change between the kits,
-rename `@layer` names but not the `.infonomic-*` DOM class hooks.
+same order with the `byline-` prefix, and its own `.byline-*` class hooks in
+place of `.infonomic-*`. When porting a change between the kits, rename both
+the `@layer` names and the class hooks, and check the hooks on both sides for
+the component involved: Byline places component rules in
+`byline-components.primitives` / `.cms` sublayers, and a few of its
+stylesheets still carry `.infonomic-*` names that are due to be renamed.
+
+## Using the kit with other frameworks
+
+The kit's styling is separate from its React components, so that another framework, or a behaviour library other than Base UI, can use the same stylesheets. Every component except the calendar and the icons has a contract, a stylesheet entry and class helpers. The date picker's helpers cover the parts around the calendar (field, popup, time picker, actions); the calendar grid and date selection are React-specific.
+
+Each component has a framework-neutral entry with no React in it, named after its module as the `css/` entries are (`classes/combo-button`, `classes/text-area`, `classes/radio-group`):
+
+```ts
+import { buttonClasses, buttonContract, buttonStyles } from '@infonomic/uikit/classes/button'
+import { modalClasses } from '@infonomic/uikit/classes/modal'
+
+buttonClasses({ intent: 'danger', variant: 'outlined' })
+// 'infonomic-button infonomic-button-danger infonomic-button-outlined infonomic-button-md <generated classes>'
+
+modalClasses.backdrop
+// 'infonomic-modal-backdrop <generated class>'
+```
+
+```ts
+import { selectClasses } from '@infonomic/uikit/classes/select'
+import { loaderRingClasses, loaderRingVariables } from '@infonomic/uikit/classes/ring'
+
+selectClasses.list // a part with no choices is a string
+selectClasses.popup({ size: 'sm' }) // a part that takes choices is a function
+
+loaderRingClasses.root
+loaderRingVariables({ size: 24, color: 'red' })
+// { '--loader-ring-size': '24px', '--loader-ring-color': 'red' }, to set as inline style
+```
+
+- `<name>Classes` returns the complete class attribute for the component or one of its parts: the plain `infonomic-*` hook followed by the generated CSS Module classes. It takes one of three shapes. A component with a single part is a function of its options (`buttonClasses`, `badgeClasses`, `textAreaClasses`). A component with several parts is a map, in which a part is a string, or a function where it takes options (`modalClasses.backdrop`, `selectClasses.popup({ size })`). Options are the component's public values, with its defaults; the CSS Module keys behind them stay inside the helper.
+- `<name>Variables`, where a component is sized or coloured through CSS variables, returns them as a plain object for inline style: the three loaders and the combo button have one.
+- `<name>Styles` is the raw class map, with exact keys.
+- `<name>Contract` describes the anatomy: each part and what it is, its plain class and module class, the classes for each option, the parts of other components it is used with (`composes`), and the state attributes and CSS variables the stylesheet expects the behaviour layer to set. A state the stylesheet reads on an element inside a part, with `:has()`, is listed under `descendantStates` with the part that carries it.
+
+Where a part is another component, use both helpers, as the kit's own components do. A select's trigger and a copy button are Buttons, so they take `buttonClasses(...)`; an input's label is a Label, so it takes `labelClasses.root({ size })` and `inputClasses.label`. A text area is the exception: `textAreaClasses` already includes the Input classes it needs.
+
+Importing an entry loads that component's stylesheet through your bundler. The stylesheet alone is at `@infonomic/uikit/css/<name>.css`.
+
+**Writing an adapter.** Render each part the contract lists, put the helper's class string on it, and let your behaviour library set the state attributes. Use the helper's output as it is, rather than building classes from the raw map: the plain hook has to be on every part, or a host's `.infonomic-modal-backdrop { ... }` in `overrides` will not reach your component. Focus management, dismissal and keyboard interaction stay with the behaviour library. The contract's vocabulary is Base UI's, so a library that uses different attribute names needs a mapping in the adapter.
+
+**What is stable.** The plain class names, the keys of each class map, each component's parts, and the state attributes and adapter-supplied variables its styles read are covered by semver. Generated class names are not: they can change in any release, and each map ships with the stylesheet it matches, so never hard-code them.
+
+**What gets installed and what gets bundled.** `@infonomic/uikit` is one package, so installing it also installs its React-side dependencies: React, Base UI, `react-day-picker`, `motion` and others. That affects install size only. A bundler includes a module only when something in your app imports it, and the `classes/*` and `css/*` entries import nothing but their own class map and stylesheet. An app that imports only those entries (and `css-layers`, which runs at build time) ships no React or Base UI code. Importing anything from `@infonomic/uikit/react` brings the React components and their dependencies into the bundle. The entries import CSS, so on the server they need a bundler such as Vite's SSR; plain Node cannot load them.
+
+The first adapter is an experiment with [Effect UI](https://github.com/Effect-TS/ui), in [`fixtures/effect-ui`](https://github.com/infonomic/uikit/tree/main/fixtures/effect-ui): `@effect/ui-kit`'s Button and Dialog styled by the entries above, installed from a packed tarball, with no React in its production bundle. Effect UI is pre-release, so that fixture sits outside the workspace and is not part of any release.
+
+## Upgrading to 7.0
+
+7.0 adds the framework-neutral entries above and makes every documented `infonomic-*` class work on hand-written markup. Nothing was removed from the React or Astro entries and no existing prop changed, but class names and a few default sizes did, so compare forms, tables and any hand-written kit markup against a baseline taken before the upgrade.
+
+**New**
+
+- `@infonomic/uikit/classes/<name>` and `@infonomic/uikit/css/<name>.css` for every component except the calendar and icons.
+- `./components.css` now holds every component's stylesheet (42, where it held 14), and is about 110 kB minified, up from 30 kB. A host that wants less should import the `css/` entries it uses.
+- React and Astro components emit every documented `infonomic-*` hook. Astro components keep the bare class names they emitted before (`button`, `input`, `checkbox`, the option values) and add the documented ones.
+- `Label` takes a `size` (`sm`, `md`, `lg`), and Astro `HelpText` and `ErrorText` do too.
+- Disabled styles also match `[data-disabled]`, and `Chip` and the Astro `Checkbox` set it.
+
+**Changed appearance**
+
+- A label follows the size of its field. Beside a small `Input` or `Autocomplete` it is 14px, where it was 16px; medium and large stay at 16px.
+- `Checkbox` labels are 14px, 16px and 16px for `sm`, `md` and `lg`, where they were 13.6px, 14px and 16px. The default checkbox label is therefore larger.
+- In Astro, help and error text under a small or large field take that size (13.6px or 14.4px, where they were 14px).
+- `Table.Footer` now has the stylesheet's footer rule. Its Tailwind classes are still there and still win where Tailwind is loaded; a host without Tailwind sees the footer styled for the first time.
+- The arrow of a `DirectionalButton` is white, as its stylesheet always said. The rule did not reach the icon before.
+- `Alert` no longer throws for `intent="noeffect"`; it renders without a status icon.
+
+**Changed class names, for hand-written markup and host CSS**
+
+- `infonomic-dropdown-error-text` is now `infonomic-checkbox-error-text`, and `infonomic-text-area--underlined` is now `infonomic-text-area-underlined`.
+- `infonomic-input-label` and `infonomic-input-help-text` no longer set a font size, and `infonomic-checkbox-error-text` no longer sets a colour. Use each beside the shared class that styles the element: `infonomic-label`, `infonomic-help-text`, `infonomic-error-text` (see "Plain HTML and class hooks").
+- A few selectors that could only match the kit's generated class names now use documented classes: a toast viewport's corner is `infonomic-toast-top-right` (and the other three), a pagination variant is `infonomic-pagination-default`, `-classic` or `-dashboard`, and an underlined input's size and adornment classes are the ordinary `infonomic-input-*` ones.
+- `infonomic-chip-text` now takes its colours from the chip's intent. The React `Chip` never used that class and is unchanged.
+
+**Astro hosts** installing the kit from npm must bundle it (`vite.resolve.noExternal: ['@infonomic/uikit']`) and need both halves of the layer-order integration; see "Astro" under Getting Started.
 
 ## Documentation
 

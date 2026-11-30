@@ -1,5 +1,5 @@
 ---
-import styles from './scroll-to-top.module.css'
+import { scrollToTopClasses } from './scroll-to-top.classes.js'
 
 interface Props {
   class?: string
@@ -16,15 +16,23 @@ const {
   'aria-label': ariaLabel = 'Scroll to top',
   ...rest
 } = Astro.props
+
+// The classes the script adds once the page has scrolled: whatever the shown
+// state has that the hidden state does not.
+const hidden = scrollToTopClasses().split(' ')
+const classShown = scrollToTopClasses({ shown: true })
+  .split(' ')
+  .filter((name) => !hidden.includes(name))
+  .join(' ')
 ---
 
 <button
   type="button"
   aria-label={ariaLabel}
-  class:list={['scroll-to-top', styles['scroll-to-top'], className]}
+  class:list={['scroll-to-top', scrollToTopClasses(), className]}
   data-show-at={showAt}
   data-offset={offset}
-  data-class-shown={styles['scroll-to-top-shown']}
+  data-class-shown={classShown}
   {...rest}
 >
   <span aria-hidden="true">
@@ -42,9 +50,9 @@ const {
 
     const showAt = Number(button.dataset.showAt) || 200
     const offset = Number(button.dataset.offset) || -65
-    const classShown = button.dataset.classShown
+    const classShown = button.dataset.classShown?.split(' ').filter(Boolean)
 
-    if (classShown == null) return
+    if (classShown == null || classShown.length === 0) return
 
     // Click Handler
     button.addEventListener('click', () => {
@@ -58,10 +66,10 @@ const {
         window.requestAnimationFrame(() => {
           const shouldShow = window.scrollY > showAt
           if (shouldShow) {
-            button.classList.add(classShown)
+            button.classList.add(...classShown)
             button.classList.add('scroll-to-top-shown')
           } else {
-            button.classList.remove(classShown)
+            button.classList.remove(...classShown)
             button.classList.remove('scroll-to-top-shown')
           }
           ticking = false

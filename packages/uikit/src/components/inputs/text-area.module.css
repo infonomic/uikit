@@ -19,21 +19,23 @@
   }
 
   .underlined,
-  :global(.infonomic-text-area--underlined) {
+  :global(.infonomic-text-area-underlined) {
     padding-left: 0;
     padding-right: 0;
   }
 
   .underlined:focus,
   .underlined:active,
-  :global(.infonomic-text-area--underlined):focus,
-  :global(.infonomic-text-area--underlined):active {
+  :global(.infonomic-text-area-underlined):focus,
+  :global(.infonomic-text-area-underlined):active {
     outline: none;
   }
 
-  .outlined {
+  .outlined,
+  :global(.infonomic-text-area-outlined) {
   }
 
-  .filled {
+  .filled,
+  :global(.infonomic-text-area-filled) {
   }
 }

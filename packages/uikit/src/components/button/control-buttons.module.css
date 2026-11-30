@@ -35,22 +35,26 @@
     cursor: pointer;
   }
 
-  .directional-button span {
+  .directional-button span,
+  :global(.infonomic-directional-button) span {
     width: 40%;
     padding-bottom: 3px;
   }
 
-  .play-button span {
+  .play-button span,
+  :global(.infonomic-play-button) span {
     width: 80%;
     height: 80%;
   }
 
-  .stop-button span {
+  .stop-button span,
+  :global(.infonomic-stop-button) span {
     width: 50%;
     height: 50%;
   }
 
-  .directional-button span .icon path {
+  .directional-button span .icon path,
+  :global(.infonomic-directional-button) span :global(.infonomic-control-button-icon) path {
     stroke: none;
     fill: white;
   }
@@ -60,42 +64,53 @@
   .stop-button:focus,
   .play-button:focus,
   .directional-button:hover,
-  .directional-button:focus {
+  .directional-button:focus,
+  :global(.infonomic-stop-button):hover,
+  :global(.infonomic-play-button):hover,
+  :global(.infonomic-stop-button):focus,
+  :global(.infonomic-play-button):focus,
+  :global(.infonomic-directional-button):hover,
+  :global(.infonomic-directional-button):focus {
     color: white;
     background-color: var(--fill-primary-strong-hover);
     transform: translateY(-5px);
   }
 
   /* Sizes */
-  .xs {
+  .xs,
+  :global(.infonomic-control-button-xs) {
     width: 20px;
     min-width: 20px;
     height: 20px;
     min-height: 20px;
   }
 
-  .sm {
+  .sm,
+  :global(.infonomic-control-button-sm) {
     width: 30px;
     min-width: 30px;
     height: 30px;
     min-height: 30px;
   }
 
-  .md {
+  .md,
+  :global(.infonomic-control-button-md) {
     width: 40px;
     min-width: 40px;
     height: 40px;
     min-height: 40px;
   }
 
-  .lg {
+  .lg,
+  :global(.infonomic-control-button-lg) {
     width: 50px;
     min-width: 50px;
     height: 50px;
     min-height: 50px;
   }
 
-  .xl {
+  .xl,
+  :global(.infonomic-control-button-xl) {
     width: 40px;
     min-width: 40px;
     height: 40px;
@@ -104,37 +119,48 @@
 
   /* Up is default so no need to rotate */
   .up:hover,
-  .up:focus {
+  .up:focus,
+  :global(.infonomic-directional-button-up):hover,
+  :global(.infonomic-directional-button-up):focus {
     transform: translateY(-5px);
   }
 
   .down span,
-  .down span {
+  .down span,
+  :global(.infonomic-directional-button-down) span {
     transform: rotate(180deg);
   }
 
   .down:hover,
-  .down:focus {
+  .down:focus,
+  :global(.infonomic-directional-button-down):hover,
+  :global(.infonomic-directional-button-down):focus {
     transform: translateY(5px);
   }
 
   .left span,
-  .left span {
+  .left span,
+  :global(.infonomic-directional-button-left) span {
     transform: rotate(-90deg);
   }
 
   .left:hover,
-  .left:focus {
+  .left:focus,
+  :global(.infonomic-directional-button-left):hover,
+  :global(.infonomic-directional-button-left):focus {
     transform: translateX(-5px);
   }
 
   .right span,
-  .right span {
+  .right span,
+  :global(.infonomic-directional-button-right) span {
     transform: rotate(90deg);
   }
 
   .right:hover,
-  .right:focus {
+  .right:focus,
+  :global(.infonomic-directional-button-right):hover,
+  :global(.infonomic-directional-button-right):focus {
     transform: translateX(5px);
   }
 
