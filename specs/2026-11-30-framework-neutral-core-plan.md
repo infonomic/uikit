@@ -560,6 +560,46 @@ backdrop mid-fade on close). The four-consumer matrix was not rerun.
 State after the review changes: 154 source tests, 160 with the build checks,
 all passing; `typecheck` and `lint` clean.
 
+### M3: where to start (written 2026-11-30, end of the M2 session)
+
+State: M0, M1 and M2 are committed on three stacked local branches,
+`docs/agent-guidance` → `feat/core-button-modal` → `feat/plain-class-delivery`.
+Nothing is pushed. M3 has not started. Branch M3 from
+`feat/plain-class-delivery`.
+
+**Open decision, to settle before writing any helper** (owner and reviewer):
+how the class helpers for the remaining 40 components are built.
+
+- *Generic factory (recommended by the implementing agent).* One function
+  builds a component's helpers from its contract and class map:
+  `export const badgeClasses = defineClasses(badgeContract, styles)`, used as
+  `badgeClasses.root({ intent: 'danger' })`. Every part gets a function, options
+  are typed from the `as const` contract, and the plain hook is included by
+  construction, so helpers cannot drift from contracts. Components that also
+  return style variables (loaders, shimmer, combo-button) get a small
+  hand-written addition beside it.
+- *Hand-written helpers per component*, as Button and Modal have now.
+
+The factory would change the two unreleased M1 helpers for consistency:
+`buttonClasses({ ... })` becomes `buttonClasses.root({ ... })`, and
+`modalClasses.backdrop` becomes `modalClasses.backdrop()`. That revises an API
+the reviewer approved in M1, which is why it needs a decision. The fixture, the
+README examples and `tests/class-output.test.mjs` would change with it.
+
+**Work in M3 either way**
+
+- Record a class-output baseline for each component before changing it
+  (`tests/helpers/record-class-output.mjs`). Components that render inside a
+  portal cannot be server-rendered; take those from the source, as Modal's was.
+- Switch the React components, and the Astro ones, to the helpers. About twenty
+  React components do not yet emit hooks their contracts document; a survey is
+  in the M2 results above. Astro components keep their bare hooks.
+- Add part descriptions to the 39 generated contracts.
+- Add `[data-disabled]` beside `:disabled` where a module styles disabled state.
+- Reviewer handoff after the group that returns style variables or keeps markup
+  in the adapter (combo-button, loaders, shimmer, drawer, tooltip,
+  control-buttons).
+
 ## Noted for later (base scales)
 
 - `button.module.css`: hard-coded min-heights, font sizes and paddings per size.
