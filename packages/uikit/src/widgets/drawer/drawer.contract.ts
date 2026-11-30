@@ -13,7 +13,7 @@ export const drawerContract = {
     },
     wrapper: {
       description:
-        'The panel that slides in from the side. Base UI `Drawer.Popup`. The width class sets its width, and the depth class adjusts a drawer opened over another.',
+        'The panel that slides in from the right edge, the only side the stylesheet supports. Base UI `Drawer.Popup`. The width class sets its width, and the depth class adjusts a drawer opened over another.',
       plainClass: 'infonomic-drawer-wrapper',
       moduleClass: 'drawer-wrapper',
       modifiers: {

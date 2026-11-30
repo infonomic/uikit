@@ -39,6 +39,10 @@ export const Button = ({
     type,
     className: cx(buttonClasses({ variant, size, intent, fullWidth }), className),
     children,
+    // Read by `attachRipple` from `@infonomic/uikit/ripple`. `self` says this
+    // button makes its own ripple, so a page that also attaches the shared
+    // listener draws one ripple for a press, not two. `false` turns it off.
+    'data-ripple': ripple === true ? 'self' : 'false',
   }
 
   if (ripple === true) {

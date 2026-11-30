@@ -44,13 +44,14 @@ export const checkboxContract = {
           danger: 'infonomic-checkbox-danger',
         },
       },
-      states: ['data-checked', 'data-disabled'],
+      states: ['data-checked', 'data-indeterminate', 'data-disabled'],
     },
     indicator: {
-      description: 'Holds the check mark and shows it while checked. Base UI `Checkbox.Indicator`.',
+      description:
+        'Holds the check mark and shows it while checked. Base UI `Checkbox.Indicator`. While it has `data-indeterminate` it shows a dash instead, drawn by the stylesheet, so it must stay mounted in that state.',
       plainClass: 'infonomic-checkbox-indicator',
       moduleClass: 'indicator',
-      states: ['data-checked', 'data-unchecked'],
+      states: ['data-checked', 'data-unchecked', 'data-indeterminate'],
     },
     icon: {
       description: 'The check mark.',
@@ -58,7 +59,8 @@ export const checkboxContract = {
       moduleClass: 'icon',
     },
     label: {
-      description: 'The text label beside the box. Its size follows the size class on the box.',
+      description:
+        'The text label beside the box. Its size follows the size class on the box, so it must be a later sibling of the box, not a `<label>` wrapped around it.',
       plainClass: 'infonomic-checkbox-label',
       themingVariables: ['--label-color'],
       moduleClass: 'label',

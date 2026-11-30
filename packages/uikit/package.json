@@ -91,6 +91,11 @@
       "types": "./dist/css-layers.d.ts",
       "import": "./dist/css-layers.js",
       "default": "./dist/css-layers.js"
+    },
+    "./ripple": {
+      "types": "./dist/lib/ripple.d.ts",
+      "import": "./dist/lib/ripple.js",
+      "default": "./dist/lib/ripple.js"
     }
   },
   "peerDependencies": {

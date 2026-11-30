@@ -377,6 +377,24 @@ loaderRingVariables({ size: 24, color: 'red' })
 
 Where a part is another component, use both helpers, as the kit's own components do. A select's trigger and a copy button are Buttons, so they take `buttonClasses(...)`; an input's label is a Label, so it takes `labelClasses.root({ size })` and `inputClasses.label`. A text area is the exception: `textAreaClasses` already includes the Input classes it needs, and importing `classes/text-area` loads the Input stylesheet as well as its own.
 
+### Button ripple
+
+The React Button draws a Material-style ripple on press. The same effect is available to any framework from `@infonomic/uikit/ripple`, which uses the DOM only:
+
+```ts
+import { attachRipple } from '@infonomic/uikit/ripple'
+
+const detach = attachRipple(document)
+```
+
+One call in your entry module covers every element with the `infonomic-button` class on the page, including buttons drawn later, so an adapter needs no wiring per button. The ripple is light on filled and gradient buttons and dark on the others. The Astro Button makes this call itself.
+
+No ripple is drawn for a disabled button, for a press with any mouse button but the main one, or for a user who has asked for reduced motion. To turn it off, put `data-ripple="false"` on a button or on an element around it. A React Button carries `data-ripple="self"` and draws its own ripple, so a page that mixes React buttons with others still gets one ripple per press. The same rules apply to it: they live in one function, `canRipple`, which the entry also exports.
+
+A press draws one ripple however many roots it passes through, so attaching to a container inside an attached document is harmless, and each attachment is removed on its own. The root may be another window's document, such as an iframe's.
+
+A button that ripples gets `overflow: hidden` inline, and `position: relative` if it was not already positioned, so the circle is clipped to it. For a ripple on something that is not a kit button, the entry also exports the `Ripple` class: `new Ripple().create(event, 'dark', element)`.
+
 ### Covered components
 
 These are the names to use in `@infonomic/uikit/classes/<name>` and `@infonomic/uikit/css/<name>.css`. A name is a stylesheet module, so one can hold several React components: `control-buttons` is `PlayButton`, `StopButton` and `DirectionalButton`, and `ellipses`, `ring` and `spinner` are the three loaders.
@@ -391,7 +409,7 @@ Importing an entry loads that component's stylesheet through your bundler. The s
 
 **What is stable.** The plain class names, the keys of each class map, each component's parts, and the state attributes and adapter-supplied variables its styles read are covered by semver. Generated class names are not: they can change in any release, and each map ships with the stylesheet it matches, so never hard-code them.
 
-**What gets installed and what gets bundled.** `@infonomic/uikit` is one package, so installing it also installs its React-side dependencies: React, Base UI, `react-day-picker`, `motion` and others. That affects install size only. A bundler includes a module only when something in your app imports it, and the `classes/*` and `css/*` entries import nothing but their own class map and stylesheet. An app that imports only those entries (and `css-layers`, which runs at build time) ships no React or Base UI code. Importing anything from `@infonomic/uikit/react` brings the React components and their dependencies into the bundle. The entries import CSS, so on the server they need a bundler such as Vite's SSR; plain Node cannot load them.
+**What gets installed and what gets bundled.** `@infonomic/uikit` is one package, so installing it also installs its React-side dependencies: React, Base UI, `react-day-picker`, `motion` and others. That affects install size only. A bundler includes a module only when something in your app imports it, and the `classes/*` and `css/*` entries import nothing but their own class map and stylesheet. An app that imports only those entries (and `css-layers`, which runs at build time) ships no React or Base UI code. Importing anything from `@infonomic/uikit/react` brings the React components and their dependencies into the bundle. The entries import CSS, so on the server they need a bundler such as Vite's SSR; plain Node cannot load them. A test runner needs the same: Vitest fails with `Unknown file extension ".css"` until the package is inlined, with `test.server.deps.inline: ['@infonomic/uikit']`.
 
 The first adapter is an experiment with [Effect UI](https://github.com/Effect-TS/ui), in [`fixtures/effect-ui`](https://github.com/infonomic/uikit/tree/main/fixtures/effect-ui): `@effect/ui-kit`'s Button and Dialog styled by the entries above, installed from a packed tarball, with no React in its production bundle. Effect UI is pre-release, so that fixture sits outside the workspace and is not part of any release.
 

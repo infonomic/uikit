@@ -23,10 +23,10 @@ export const dropdownContract = {
     },
     item: {
       description:
-        'One choice in the menu. Base UI `Menu.Item`. Highlighted while it has `data-highlighted`.',
+        'One choice in the menu. Base UI `Menu.Item`. Highlighted while it has `data-highlighted`, and dimmed while it has `data-disabled`.',
       plainClass: 'infonomic-dropdown-item',
       moduleClass: 'dropdown-item',
-      states: ['data-highlighted'],
+      states: ['data-highlighted', 'data-disabled'],
     },
     separator: {
       description: 'A line between groups of items. Base UI `Menu.Separator`.',
