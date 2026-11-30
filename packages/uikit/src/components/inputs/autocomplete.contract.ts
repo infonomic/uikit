@@ -12,6 +12,8 @@ export const autocompleteContract = {
       plainClass: 'infonomic-autocomplete-input',
       themingVariables: ['--input-variant-underlined'],
       moduleClass: 'input',
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
       modifiers: {
         size: {
           sm: 'infonomic-autocomplete-input-sm',

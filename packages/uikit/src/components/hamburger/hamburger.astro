@@ -10,7 +10,7 @@ interface Props {
   ariaControls?: string
 }
 
-import styles from './hamburger.module.css'
+import { hamburgerClasses } from './hamburger.classes.js'
 
 const {
   class: className,
@@ -20,19 +20,17 @@ const {
   ...rest
 } = Astro.props as Props
 
-const colorSchemeClass =
-  colorScheme === 'onDark' ? styles.onDark : colorScheme === 'onLight' ? styles.onLight : undefined
 ---
 
 <button
   type="button"
-  class:list={['infonomic-hamburger', styles.hamburger, colorSchemeClass, className]}
+  class:list={[hamburgerClasses.root({ colorScheme }), className]}
   aria-label={ariaLabel}
   aria-controls={ariaControls}
   aria-expanded="false"
   {...rest}
 >
-  <span class:list={['infonomic-hamburger-box', styles.box]} aria-hidden="true">
-    <span class:list={['infonomic-hamburger-inner', styles.inner]}></span>
+  <span class:list={[hamburgerClasses.box]} aria-hidden="true">
+    <span class:list={[hamburgerClasses.inner]}></span>
   </span>
 </button>

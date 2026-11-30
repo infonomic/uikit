@@ -22,6 +22,7 @@ const part = createPartClasses(selectContract, styles)
  * Importing this module loads the Select stylesheet.
  */
 export const selectClasses = {
+  container: part('container'),
   positioner: part('positioner'),
   popup: ({ size }: SelectPopupClassOptions = {}): string =>
     part('popup', { size: size != null ? `popup-${size}` : undefined }),

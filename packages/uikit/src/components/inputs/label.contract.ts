@@ -8,6 +8,13 @@ export const labelContract = {
       plainClass: 'infonomic-label',
       themingVariables: ['--label-color'],
       moduleClass: 'label',
+      modifiers: {
+        size: {
+          sm: 'infonomic-label-sm',
+          md: 'infonomic-label-md',
+          lg: 'infonomic-label-lg',
+        },
+      },
     },
     required: {
       plainClass: 'infonomic-label-required',

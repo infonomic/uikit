@@ -7,6 +7,8 @@ export const chipContract = {
     root: {
       plainClass: 'infonomic-chip',
       moduleClass: 'chip',
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
       modifiers: {
         size: {
           xs: 'infonomic-chip-xs',

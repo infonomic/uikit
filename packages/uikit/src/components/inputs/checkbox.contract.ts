@@ -57,8 +57,10 @@ export const checkboxContract = {
       moduleClass: 'label',
     },
     errorText: {
+      description:
+        'The validation message under the checkbox. An ErrorText with one more hook: it carries the ErrorText classes and this one, `infonomic-error-text infonomic-checkbox-error-text`. A hook only: the ErrorText classes style it.',
+      composes: [{ component: 'ErrorText', part: 'root' }],
       plainClass: 'infonomic-checkbox-error-text',
-      moduleClass: 'errorText',
     },
   },
 } as const satisfies ComponentContract

@@ -4,11 +4,11 @@ interface Props extends HTMLAttributes<'div'> {
   class?: string
 }
 
-import styles from './card.module.css'
+import { cardClasses } from './card.classes.js'
 
 const { class: className, ...rest } = Astro.props as Props
 ---
 
-<div class:list={[styles['card-footer'], className]} {...rest}>
+<div class:list={[cardClasses.footer, className]} {...rest}>
   <slot />
 </div>

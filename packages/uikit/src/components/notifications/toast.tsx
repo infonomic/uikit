@@ -11,7 +11,7 @@ import { InfoIcon } from '../../icons/info-icon'
 import { SuccessIcon } from '../../icons/success-icon'
 import { WarningIcon } from '../../icons/warning-icon'
 import { Button } from '../button/button.js'
-import styles from './toast.module.css'
+import { toastClasses } from './toast.classes.js'
 import type { Position, ToastData } from './@types/toast.js'
 
 const toastIcons = {
@@ -54,9 +54,7 @@ export function ToastViewport({ position = 'bottom-right', className }: ToastVie
   const { toasts } = ToastPrimitive.useToastManager<ToastData>()
   return (
     <ToastPrimitive.Portal>
-      <ToastPrimitive.Viewport
-        className={cx('infonomic-toast-viewport', styles.viewport, styles[position], className)}
-      >
+      <ToastPrimitive.Viewport className={cx(toastClasses.viewport({ position }), className)}>
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} />
         ))}
@@ -78,10 +76,10 @@ function ToastItem({ toast }: { toast: ToastPrimitive.Root.ToastObject<ToastData
     <ToastPrimitive.Root
       toast={toast}
       swipeDirection={swipeDirection}
-      className={cx('infonomic-toast', styles.root)}
+      className={cx('infonomic-toast', toastClasses.root)}
     >
-      <ToastPrimitive.Content className={cx('infonomic-toast-content', styles.content)}>
-        <div className={cx('infonomic-toast-header', styles.header)}>
+      <ToastPrimitive.Content className={toastClasses.content}>
+        <div className={toastClasses.header}>
           <time dateTime={eventDateRef.current.toISOString()} className="text-sm">
             {new Intl.DateTimeFormat('default', {
               hour12: true,
@@ -97,7 +95,7 @@ function ToastItem({ toast }: { toast: ToastPrimitive.Root.ToastObject<ToastData
                   tabIndex={0}
                   variant="filled"
                   aria-label="Close"
-                  className={cx('infonomic-toast-close', styles.close)}
+                  className={toastClasses.close}
                   type="button"
                 />
               }
@@ -106,13 +104,11 @@ function ToastItem({ toast }: { toast: ToastPrimitive.Root.ToastObject<ToastData
             </ToastPrimitive.Close>
           )}
         </div>
-        <ToastPrimitive.Title className={cx('infonomic-toast-title', styles.title)}>
+        <ToastPrimitive.Title className={toastClasses.title}>
           {icon && Icon && <Icon />}
           {toast.title}
         </ToastPrimitive.Title>
-        <ToastPrimitive.Description
-          className={cx('infonomic-toast-description', styles.description)}
-        >
+        <ToastPrimitive.Description className={toastClasses.description}>
           {toast.description}
         </ToastPrimitive.Description>
       </ToastPrimitive.Content>

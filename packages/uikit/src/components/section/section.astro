@@ -3,11 +3,11 @@ interface Props {
   class?: string
 }
 
-import styles from './section.module.css'
+import { sectionClasses } from './section.classes.js'
 
 const { class: className, ...rest } = Astro.props as Props
 ---
 
-<section class:list={[styles.section, className]} {...rest}>
+<section class:list={[sectionClasses.root, className]} {...rest}>
   <slot />
 </section>

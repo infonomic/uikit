@@ -56,7 +56,7 @@ export function Select<Value extends string | number = string>({
   ...rest
 }: SelectProps<Value>): React.JSX.Element {
   return (
-    <div className={cx('infonomic-select-container', containerClassName)}>
+    <div className={cx(selectClasses.container, containerClassName)}>
       <SelectPrimitive.Root<Value> items={items} {...rest}>
         <SelectPrimitive.Trigger
           aria-label={ariaLabel ?? 'Select'}

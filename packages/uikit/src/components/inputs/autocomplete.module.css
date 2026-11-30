@@ -43,8 +43,10 @@
     outline-color: var(--ring-color);
   }
 
+  .input[data-disabled],
   .input:disabled,
   .input[disabled],
+  :global(.infonomic-autocomplete-input)[data-disabled],
   :global(.infonomic-autocomplete-input):disabled,
   :global(.infonomic-autocomplete-input)[disabled] {
     pointer-events: none;

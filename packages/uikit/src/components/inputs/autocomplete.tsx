@@ -5,7 +5,7 @@ import type React from 'react'
 import { Autocomplete as AutocompletePrimitive } from '@base-ui/react/autocomplete'
 import cx from 'clsx'
 
-import styles from './autocomplete.module.css'
+import { autocompleteClasses } from './autocomplete.classes.js'
 import { ErrorText } from './error-text.jsx'
 import { HelpText } from './help-text.jsx'
 import { Label } from './label.jsx'
@@ -57,15 +57,11 @@ export function Autocomplete<Item = string>({
   ...rest
 }: AutocompleteProps<Item>) {
   return (
-    <div
-      className={cx(
-        'infonomic-autocomplete-wrapper',
-        styles['autocomplete-wrapper'],
-        wrapperClassName
-      )}
-    >
+    <div className={cx(autocompleteClasses.wrapper, wrapperClassName)}>
       <AutocompletePrimitive.Root items={items} {...rest}>
-        {label != null && <Label id={id} htmlFor={id} required={required} label={label} />}
+        {label != null && (
+          <Label id={id} htmlFor={id} required={required} size={inputSize} label={label} />
+        )}
         <AutocompletePrimitive.Input
           id={id}
           placeholder={placeholder}
@@ -76,15 +72,7 @@ export function Autocomplete<Item = string>({
           aria-errormessage={error ? errorText : undefined}
           aria-describedby={error ? `error-for-${id}` : undefined}
           className={cx(
-            'infonomic-autocomplete-input',
-            `infonomic-autocomplete-input-${variant}`,
-            `infonomic-autocomplete-input-${inputSize}`,
-            `infonomic-autocomplete-input-${intent}`,
-            styles.input,
-            styles[variant],
-            styles[inputSize],
-            styles[intent],
-            { [styles.error]: error },
+            autocompleteClasses.input({ variant, size: inputSize, intent, error }),
             className,
             inputClassName
           )}
@@ -92,24 +80,14 @@ export function Autocomplete<Item = string>({
 
         <AutocompletePrimitive.Portal>
           <AutocompletePrimitive.Positioner
-            className={cx('infonomic-autocomplete-positioner', styles.positioner)}
+            className={autocompleteClasses.positioner}
             sideOffset={sideOffset}
           >
-            <AutocompletePrimitive.Popup
-              className={cx(
-                'infonomic-autocomplete-popup',
-                styles.popup,
-                inputSize != null && styles[`popup-${inputSize}`]
-              )}
-            >
-              <AutocompletePrimitive.Empty
-                className={cx('infonomic-autocomplete-empty', styles.empty)}
-              >
+            <AutocompletePrimitive.Popup className={autocompleteClasses.popup({ size: inputSize })}>
+              <AutocompletePrimitive.Empty className={autocompleteClasses.empty}>
                 {emptyText}
               </AutocompletePrimitive.Empty>
-              <AutocompletePrimitive.List
-                className={cx('infonomic-autocomplete-list', styles.list)}
-              >
+              <AutocompletePrimitive.List className={autocompleteClasses.list}>
                 {children}
               </AutocompletePrimitive.List>
             </AutocompletePrimitive.Popup>
@@ -135,7 +113,7 @@ export const AutocompleteItem = ({
 }) => {
   return (
     <AutocompletePrimitive.Item
-      className={cx('infonomic-autocomplete-item', styles['autocomplete-item'], className)}
+      className={cx(autocompleteClasses.item, className)}
       {...props}
       ref={forwardedRef}
     >
@@ -154,7 +132,7 @@ export const AutocompleteGroupLabel = ({
 }: React.ComponentProps<typeof AutocompletePrimitive.GroupLabel>) => {
   return (
     <AutocompletePrimitive.GroupLabel
-      className={cx('infonomic-autocomplete-group-label', styles['group-label'], className)}
+      className={cx(autocompleteClasses.groupLabel, className)}
       {...props}
     >
       {children}
@@ -170,7 +148,7 @@ export const AutocompleteSeparator = ({
 }: React.ComponentProps<typeof AutocompletePrimitive.Separator>) => {
   return (
     <AutocompletePrimitive.Separator
-      className={cx('infonomic-autocomplete-separator', styles.separator, className)}
+      className={cx(autocompleteClasses.separator, className)}
       {...props}
     />
   )

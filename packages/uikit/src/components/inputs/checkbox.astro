@@ -4,7 +4,7 @@ import type { Intent, Size, Variant } from './@types/checkbox.js'
 import CheckIcon from '../../icons/check-icon.astro'
 import ErrorText from './error-text.astro'
 import HelpText from './help-text.astro'
-import styles from './checkbox.module.css'
+import { checkboxClasses } from './checkbox.classes.js'
 
 interface Props extends HTMLAttributes<'input'> {
   id: string
@@ -34,6 +34,7 @@ const {
   intent = 'primary',
   reverse = false,
   checked = false,
+  disabled = false,
   class: className,
   checkBoxClasses,
   containerClasses,
@@ -46,16 +47,23 @@ const {
 } = Astro.props
 ---
 
-<div class:list={['checkbox-container', styles.container, containerClasses]}>
+<div class:list={['checkbox-container', checkboxClasses.container, containerClasses]}>
   <div
     class:list={[
       'checkbox-component',
-      styles.component,
-      componentClasses,
-      { [styles.reverse]: reverse }
+      checkboxClasses.component({ reverse }),
+      componentClasses
     ]}
   >
-    <input type="checkbox" id={id} name={name} checked={checked} class="sr-only peer" {...rest} />
+    <input
+      type="checkbox"
+      id={id}
+      name={name}
+      checked={checked}
+      disabled={disabled}
+      class="sr-only peer"
+      {...rest}
+    />
 
     <label
       for={id}
@@ -64,28 +72,26 @@ const {
         variant,
         size,
         intent,
-        styles.checkbox,
-        styles[variant],
-        styles[size],
-        styles[intent],
+        checkboxClasses.root({ variant, size, intent }),
         checkBoxClasses,
         className
       ]}
       data-checked={checked ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
       data-unchecked={!checked ? '' : undefined}
     >
       <span
-        class:list={['checkbox-indicator', styles.indicator]}
+        class:list={['checkbox-indicator', checkboxClasses.indicator]}
         data-checked={checked ? '' : undefined}
         data-unchecked={!checked ? '' : undefined}
       >
-        <CheckIcon class={styles.icon} />
+        <CheckIcon class={checkboxClasses.icon} />
       </span>
     </label>
 
     {
       label && (
-        <label for={id} class:list={[styles.label, labelClasses]}>
+        <label for={id} class:list={[checkboxClasses.label, labelClasses]}>
           {label}
         </label>
       )
@@ -93,7 +99,7 @@ const {
   </div>
   {
     error ? (
-      <ErrorText id={`error-for-${id}`} text={errorText ?? helpText} />
+      <ErrorText class={checkboxClasses.errorText} id={`error-for-${id}`} text={errorText ?? helpText} />
     ) : (
       helpText?.length > 0 && <HelpText text={helpText} />
     )
@@ -126,6 +132,19 @@ const {
 
         // Ensure initial state is correct
         updateState(checkboxInput.checked)
+
+        // The disabled styles are on the visual checkbox, the `disabled`
+        // attribute on the hidden input. A host may enable or disable the
+        // input after render (`input.disabled = false`), which fires no event
+        // but does change the attribute, so watch that and keep the two in step.
+        const updateDisabled = () => {
+          visualCheckbox.toggleAttribute('data-disabled', checkboxInput.disabled)
+        }
+        new MutationObserver(updateDisabled).observe(checkboxInput, {
+          attributes: true,
+          attributeFilter: ['disabled'],
+        })
+        updateDisabled()
       }
     })
   }

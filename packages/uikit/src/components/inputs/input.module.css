@@ -49,16 +49,18 @@
     outline-color: var(--ring-color);
   }
 
+  .input[data-disabled],
   .input:disabled,
   .input[disabled],
+  :global(.infonomic-input)[data-disabled],
   :global(.infonomic-input):disabled,
   :global(.infonomic-input)[disabled] {
     pointer-events: none;
   }
 
+  /* Used with the Label classes, which set the size. See the contract. */
   .label,
   :global(.infonomic-input-label) {
-    font-size: 0.875rem;
     font-weight: 500;
     color: var(--label-color, var(--text));
   }
@@ -107,9 +109,9 @@
     right: 5px;
   }
 
+  /* Used with the HelpText classes, which set the size. See the contract. */
   .help-text,
   :global(.infonomic-input-help-text) {
-    font-size: 0.75rem;
     color: var(--help-text-color, var(--muted));
   }
 

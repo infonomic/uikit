@@ -8,9 +8,6 @@ export const alertContract = {
       plainClass: 'infonomic-alert',
       moduleClass: 'alert',
       modifiers: {
-        layout: {
-          'alert-with-title': 'infonomic-alert-with-title',
-        },
         motion: {
           fade: 'infonomic-alert-fade',
         },
@@ -24,6 +21,12 @@ export const alertContract = {
           danger: 'infonomic-alert-danger',
         },
       },
+    },
+    withTitle: {
+      description:
+        'Wraps the header and the content when the alert has a title, stacking them. Inside the root.',
+      plainClass: 'infonomic-alert-with-title',
+      moduleClass: 'alert-with-title',
     },
     icon: {
       plainClass: 'infonomic-alert-icon',

@@ -16,6 +16,10 @@ export const tableContract = {
       plainClass: 'infonomic-table',
       moduleClass: 'table',
     },
+    body: {
+      description: 'The `<tbody>`. A hook only: no styles of its own.',
+      plainClass: 'infonomic-table-body',
+    },
     header: {
       plainClass: 'infonomic-table-header',
       moduleClass: 'table-header',

@@ -46,6 +46,13 @@ export interface PartContract {
    * them; hand-written markup has to write them itself.
    */
   states?: readonly string[]
+  /**
+   * Data attributes the stylesheet reads on an element inside this part, with
+   * `:has()`, and the part that carries each. A combo button's wrapper shows
+   * its ring while the trigger inside it has `data-popup-open`: the attribute
+   * goes on the trigger, and setting it on the wrapper has no effect.
+   */
+  descendantStates?: readonly { state: string; part: string }[]
   /** CSS variables the stylesheet reads on this part that the adapter must set. */
   suppliedVariables?: readonly string[]
   /**

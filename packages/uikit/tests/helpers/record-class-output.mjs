@@ -13,6 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { renderReact } from './render-dist.mjs'
+import { renderScenes } from './scenes.mjs'
 
 const rendered = await renderReact()
 const strip = (group) =>
@@ -51,10 +52,25 @@ const baseline = {
     IconButton: { hooks: ['icon-button', '<variant>', '<size>', '<intent>'] },
   },
 }
+// Every element of each scene, in document order. A token ending in
+// `undefined` is a defect of the component, not a hook to preserve.
+const scenes = Object.fromEntries(
+  Object.entries(await renderScenes()).map(([name, list]) => [
+    name,
+    list.map(({ tag, hooks, keys }) => ({
+      tag,
+      hooks: hooks.filter((hook) => !/undefined$/.test(hook)),
+      keys,
+    })),
+  ])
+)
 const file = resolve(import.meta.dirname, '../fixtures/class-output.json')
 const previous = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
 const added = Object.keys(baseline.react).filter((name) => !(name in (previous.react ?? {})))
 baseline.react = { ...baseline.react, ...previous.react }
 baseline.astro = { ...baseline.astro, ...previous.astro }
+const addedScenes = Object.keys(scenes).filter((name) => !(name in (previous.scenes ?? {})))
+baseline.scenes = { ...scenes, ...previous.scenes }
+added.push(...addedScenes.map((name) => `scene ${name}`))
 writeFileSync(file, `${JSON.stringify(baseline, null, 2)}\n`)
 console.log(`recorded ${added.join(', ') || 'nothing new'} in ${file}`)

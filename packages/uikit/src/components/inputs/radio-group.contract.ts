@@ -4,13 +4,16 @@ export const radioGroupContract = {
   name: 'RadioGroup',
   module: 'components/inputs/radio-group.module.css',
   parts: {
-    column: {
-      plainClass: 'infonomic-radio-group-column',
-      moduleClass: 'column',
-    },
-    row: {
-      plainClass: 'infonomic-radio-group-row',
-      moduleClass: 'row',
+    root: {
+      description:
+        'The group. Base UI `RadioGroup`. It has no styles of its own: the direction class lays the items out.',
+      plainClass: 'infonomic-radio-group',
+      modifiers: {
+        direction: {
+          column: 'infonomic-radio-group-column',
+          row: 'infonomic-radio-group-row',
+        },
+      },
     },
     itemContainer: {
       plainClass: 'infonomic-radio-group-item-container',

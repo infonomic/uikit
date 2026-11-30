@@ -4,6 +4,10 @@ export const selectContract = {
   name: 'Select',
   module: 'components/inputs/select.module.css',
   parts: {
+    container: {
+      description: 'Wraps the trigger and the help text. The trigger itself is a Button.',
+      plainClass: 'infonomic-select-container',
+    },
     positioner: {
       plainClass: 'infonomic-select-positioner',
       moduleClass: 'positioner',

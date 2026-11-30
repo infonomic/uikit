@@ -3,9 +3,9 @@ import type { HTMLAttributes } from 'astro/types'
 import type { Intent, Variant } from './@types/input.js'
 import ErrorText from './error-text.astro'
 import HelpText from './help-text.astro'
-import inputStyles from './input.module.css'
+import { inputClasses } from './input.classes.js'
 import Label from './label.astro'
-import styles from './text-area.module.css'
+import { textAreaClasses } from './text-area.classes.js'
 
 interface Props extends HTMLAttributes<'textarea'> {
   id: string
@@ -41,7 +41,7 @@ const {
 } = Astro.props as Props
 ---
 
-<fieldset class:list={['text-area-wrapper', inputStyles['input-wrapper']]}>
+<fieldset class:list={['text-area-wrapper', inputClasses.wrapper]}>
   <Label id={id} for={id} required={required} label={label} />
   <textarea
     id={id}
@@ -59,12 +59,7 @@ const {
       'text-area',
       variant,
       intent,
-      inputStyles.input,
-      inputStyles[variant],
-      inputStyles[intent],
-      styles['text-area'],
-      styles[variant],
-      error && inputStyles.error,
+      textAreaClasses({ variant, intent, error }),
       className
     ]}
     {...rest}></textarea>

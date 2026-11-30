@@ -9,6 +9,8 @@ export const buttonContract = {
         'The button itself: a native `<button>`, or an `<a>` styled as one. Disabled state is the native `disabled` attribute.',
       plainClass: 'infonomic-button',
       moduleClass: 'button',
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
       modifiers: {
         intent: {
           primary: 'infonomic-button-primary',

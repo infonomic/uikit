@@ -7,13 +7,15 @@ export const comboButtonContract = {
     wrapper: {
       plainClass: 'infonomic-combo-button-wrapper',
       moduleClass: 'combo-button-wrapper',
-      states: ['data-popup-open'],
+      descendantStates: [{ state: 'data-popup-open', part: 'trigger' }],
     },
     button: {
       plainClass: 'infonomic-combo-button-button',
       moduleClass: 'combo-button-button',
     },
     trigger: {
+      description:
+        'Opens the menu. Base UI `Menu.Trigger`, which sets `data-popup-open` on it while the menu is open; the wrapper reads that to keep its ring.',
       plainClass: 'infonomic-combo-button-trigger',
       moduleClass: 'combo-button-trigger',
     },

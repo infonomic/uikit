@@ -40,6 +40,18 @@ function mismatches(sheet, contract) {
     for (const state of states)
       if (!found[name].states.has(state))
         out.push(`${name}: ${state} is documented, but no rule reads it on this part`)
+    const inside = new Map((part.descendantStates ?? []).map((d) => [d.state, d.part]))
+    for (const state of found[name].descendantStates)
+      if (!inside.has(state))
+        out.push(`${name}: the stylesheet reads ${state} on a descendant (:has), not documented`)
+    for (const [state, carrier] of inside) {
+      if (!Object.hasOwn(contract.parts, carrier))
+        out.push(`${name}: ${state} is documented on the part "${carrier}", which does not exist`)
+      else if (!found[name].descendantStates.has(state))
+        out.push(
+          `${name}: ${state} is documented on a descendant, but no rule reads it inside :has()`
+        )
+    }
     for (const variable of found[name].variables)
       if (!supplied.has(variable) && !theming.has(variable))
         out.push(`${name}: the stylesheet reads ${variable}, which nothing in the kit sets`)
@@ -115,6 +127,50 @@ test('nested state selectors are attributed to the part they are nested in', () 
     'content: the stylesheet reads data-open, not documented',
     'content: the stylesheet reads data-ending-style, not documented',
   ])
+})
+
+const combo = await loadContract(resolve(src, 'components/button/combo-button.contract.ts'))
+const comboCss = readFileSync(resolve(src, combo.module), 'utf8')
+const comboWith = (wrapper) => ({
+  ...combo,
+  parts: {
+    ...combo.parts,
+    wrapper: {
+      plainClass: combo.parts.wrapper.plainClass,
+      moduleClass: 'combo-button-wrapper',
+      ...wrapper,
+    },
+  },
+})
+
+test('a state read inside :has() belongs to a descendant, not to the part itself', () => {
+  // `.wrapper:has([data-popup-open])` needs the attribute on an element inside
+  // the wrapper. Documenting it as the wrapper's own state would mislead an
+  // adapter into setting it there, where the selector does not match.
+  const sheet = postcss.parse(comboCss)
+  assert.deepEqual(mismatches(sheet, combo), [])
+  assert.deepEqual(mismatches(sheet, comboWith({ states: ['data-popup-open'] })), [
+    'wrapper: data-popup-open is documented, but no rule reads it on this part',
+    'wrapper: the stylesheet reads data-popup-open on a descendant (:has), not documented',
+  ])
+  assert.deepEqual(mismatches(sheet, comboWith({})), [
+    'wrapper: the stylesheet reads data-popup-open on a descendant (:has), not documented',
+  ])
+  assert.deepEqual(
+    mismatches(
+      sheet,
+      comboWith({
+        descendantStates: [
+          { state: 'data-popup-open', part: 'missing' },
+          { state: 'data-pressed', part: 'trigger' },
+        ],
+      })
+    ),
+    [
+      'wrapper: data-popup-open is documented on the part "missing", which does not exist',
+      'wrapper: data-pressed is documented on a descendant, but no rule reads it inside :has()',
+    ]
+  )
 })
 
 test('a variable read in @keyframes is attributed to the part that runs the animation', () => {

@@ -7,11 +7,12 @@ const variant = {
   classic: 'infonomic-pagination-classic',
 } as const
 
-/** Shared by every button: which end of a joined run it closes. */
-const shape = {
-  'rounded-left': 'infonomic-pagination-rounded-left',
-  'rounded-right': 'infonomic-pagination-rounded-right',
-} as const
+/**
+ * Shared by every button: which end of a joined run it closes. Two options,
+ * because a button that is alone in its run closes both ends.
+ */
+const roundedLeft = { 'rounded-left': 'infonomic-pagination-rounded-left' } as const
+const roundedRight = { 'rounded-right': 'infonomic-pagination-rounded-right' } as const
 
 export const paginationContract = {
   name: 'Pagination',
@@ -29,9 +30,12 @@ export const paginationContract = {
     numberButton: {
       plainClass: 'infonomic-pagination-number-button',
       moduleClass: 'number-button',
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
       modifiers: {
         variant,
-        shape,
+        roundedLeft,
+        roundedRight,
         state: {
           active: 'infonomic-pagination-active',
         },
@@ -40,22 +44,30 @@ export const paginationContract = {
     firstButton: {
       plainClass: 'infonomic-pagination-first-button',
       moduleClass: 'first-button',
-      modifiers: { variant, shape },
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
+      modifiers: { variant, roundedLeft, roundedRight },
     },
     previousButton: {
       plainClass: 'infonomic-pagination-previous-button',
       moduleClass: 'previous-button',
-      modifiers: { variant, shape },
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
+      modifiers: { variant, roundedLeft, roundedRight },
     },
     nextButton: {
       plainClass: 'infonomic-pagination-next-button',
       moduleClass: 'next-button',
-      modifiers: { variant, shape },
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
+      modifiers: { variant, roundedLeft, roundedRight },
     },
     lastButton: {
       plainClass: 'infonomic-pagination-last-button',
       moduleClass: 'last-button',
-      modifiers: { variant, shape },
+      // Disabled is the native attribute or, on an element that has none, `data-disabled`.
+      states: ['data-disabled'],
+      modifiers: { variant, roundedLeft, roundedRight },
     },
     ellipses: {
       plainClass: 'infonomic-pagination-ellipses',

@@ -216,7 +216,10 @@ for (const file of files(src).filter((f) => f.endsWith('.css')))
 export function readStylesheet(sheet, contract) {
   const { rootParts, modifierOn } = classIndex(contract)
   const found = Object.fromEntries(
-    Object.keys(contract.parts).map((name) => [name, { states: new Set(), variables: new Set() }])
+    Object.keys(contract.parts).map((name) => [
+      name,
+      { states: new Set(), descendantStates: new Set(), variables: new Set() },
+    ])
   )
   const problems = []
   // Variables read inside each @keyframes, charged to the parts that run it.
@@ -247,10 +250,19 @@ export function readStylesheet(sheet, contract) {
                 `${part}: .${c} is used on this part, but the contract documents it on ${[...modifierOn.get(c)].join(', ')} only`
               )
         for (const part of parts) touched.add(part)
-        for (const attribute of all(compound, /\[(data-[\w-]+)/g)) {
+        // An attribute inside `:has()` is asked of an element within the part,
+        // not of the part: `.wrapper:has([data-popup-open])`.
+        const has = /:has\(((?:[^()]|\([^()]*\))*)\)/g
+        const within = all(compound, has).join(' ')
+        const own = compound.replace(has, '')
+        for (const attribute of all(own, /\[(data-[\w-]+)/g)) {
           if (parts.size > 0) for (const part of parts) found[part].states.add(attribute)
           else if (!contextAttributes.has(attribute))
             problems.push(`${attribute} is read outside any part: ${selector}`)
+        }
+        for (const attribute of all(within, /\[(data-[\w-]+)/g)) {
+          if (parts.size > 0) for (const part of parts) found[part].descendantStates.add(attribute)
+          else problems.push(`${attribute} is read outside any part: ${selector}`)
         }
       }
     rule.each((node) => {
