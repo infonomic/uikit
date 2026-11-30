@@ -4,10 +4,6 @@
   "main": "index.js",
   "private": true,
   "packageManager": "pnpm@12.23.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "keywords": [],
   "author": "",
   "scripts": {
