@@ -103,6 +103,20 @@ stylesheet. The invariants:
   remove one, or change a component's props, without an approved spec.
 - `README.md` at the root is a copy of `packages/uikit/README.md`. Edit the package
   README and keep the root copy identical.
+- **The framework-neutral entries must stay free of React.** `classes/<name>`
+  (built from `src/**/<name>.classes.ts`) and `css/<name>.css` are what a
+  non-React consumer imports. Installing the kit always installs its React-side
+  dependencies (React, Base UI, `react-day-picker`, `motion` and others), because
+  it is one package; what keeps them out of that consumer's bundle is that these
+  entries import nothing but their own CSS module, their contract and types. So
+  a `*.classes.ts` or `*.contract.ts` file must not import `react`,
+  `@base-ui/react`, `clsx`, or any module that does, and may import from a
+  component file only with `import type`. The build check in
+  `tests/class-output.test.mjs` enforces this on every built helper.
+- The Effect UI fixture in `fixtures/effect-ui` is the proof: it is outside the
+  pnpm workspace, installs the kit from a packed tarball, and its production
+  bundle contains no React or Base UI code. It is an experiment and never gates
+  a release.
 
 ## Keeping in step with `@byline/ui`
 
