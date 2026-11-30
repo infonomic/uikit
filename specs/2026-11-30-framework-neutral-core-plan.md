@@ -1120,6 +1120,28 @@ twelve Astro combinations of Input and Checkbox, help and error text, and the
 three sizes against a fresh tarball. M3 is complete: 269 tests with the build
 checks.
 
+### M4 preparation (2026-11-30, `develop`, not pushed)
+
+Decided by the owner: the release is a major, 7.0.0; the stack lands on
+`develop` by merge; the Alert crash is fixed first.
+
+- `fix(alert)`: `Alert` no longer throws for `intent="noeffect"`, which has no
+  status icon; it renders without one. A build check renders every intent with
+  and without a title.
+- README (both copies, identical): helpers documented for every component,
+  their three shapes, the variable helpers, composed parts, `descendantStates`,
+  and an "Upgrading to 7.0" section built from the release-note lists above.
+- Effect UI fixture: repacked against the final build, lockfile refreshed;
+  type-checks under both resolutions; production bundle 224 kB of JavaScript
+  with no React or Base UI code.
+- `feat/core-rollout` merged into `develop` with a merge commit. On `develop`:
+  root `pnpm build` (the kit and the three demo apps), `typecheck` and `lint`
+  pass, and the kit's 270 tests pass with the build checks.
+
+Remaining: push `develop`, run `/release` at major, then delete this plan and
+set the spec's status to "In force". Publishing needs the owner's explicit
+approval.
+
 ## Noted for later (base scales)
 
 - `button.module.css`: hard-coded min-heights, font sizes and paddings per size.
