@@ -95,7 +95,7 @@ packages:
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
   '@infonomic/uikit@file:vendor/infonomic-uikit.tgz':
-    resolution: {integrity: sha512-gSfPzRjy/JoucWvEbRkRbS1iuvmCfC387mO2PdH+Gp2HBkRXXdAJhJVPCENdABDfE6J8rXrhB7Wgp/7my00nAA==, tarball: file:vendor/infonomic-uikit.tgz}
+    resolution: {integrity: sha512-9kKNPszNXRjDCKAs/w83qXiqVvCgpHH6MWBNhXSFD+S0NjlkbUyj7PaQDALo7vYQ/Jmiqc1Kd9CUwFnh6+KkJA==, tarball: file:vendor/infonomic-uikit.tgz}
     version: 6.9.1
     peerDependencies:
       postcss: ^8.4.0
