@@ -1,8 +1,9 @@
+import { createPartClasses } from '../../core/part-classes.js'
+import { buttonContract } from './button.contract.js'
 import styles from './button.module.css'
 import type { Intent, Size, Variant } from './@types/button.js'
 
-export { buttonContract } from './button.contract.js'
-export { styles as buttonStyles }
+export { buttonContract, styles as buttonStyles }
 
 export interface ButtonClassOptions {
   /** @default 'filled' */
@@ -17,6 +18,8 @@ export interface ButtonClassOptions {
   shape?: 'square' | 'round'
 }
 
+const part = createPartClasses(buttonContract, styles)
+
 /**
  * The class attribute for a Button, for any framework: the plain
  * `infonomic-button*` hooks followed by the generated module classes.
@@ -30,17 +33,5 @@ export function buttonClasses({
   fullWidth = false,
   shape,
 }: ButtonClassOptions = {}): string {
-  const classes = [
-    'infonomic-button',
-    `infonomic-button-${intent}`,
-    `infonomic-button-${variant}`,
-    `infonomic-button-${size}`,
-    styles.button,
-    styles[variant],
-    styles[size],
-    styles[intent],
-  ]
-  if (fullWidth) classes.push('infonomic-button-full-width', styles.fullWidth)
-  if (shape != null) classes.push(`infonomic-button-${shape}`, styles[shape])
-  return classes.join(' ')
+  return part('root', { intent, variant, size, fullWidth: fullWidth && 'fullWidth', shape })
 }

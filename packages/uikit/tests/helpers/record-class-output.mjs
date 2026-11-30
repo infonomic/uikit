@@ -4,8 +4,12 @@
  * be correct, before a change:
  *
  *   pnpm build && node tests/helpers/record-class-output.mjs
+ *
+ * A component already in the fixture keeps its entry: its baseline is what it
+ * emitted before it moved to the helpers, and recording it again would absorb
+ * the hooks added since. Delete an entry by hand to record it afresh.
  */
-import { writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { renderReact } from './render-dist.mjs'
@@ -24,6 +28,21 @@ const baseline = {
       wrapper: { hooks: ['infonomic-modal-wrapper'], keys: ['modal-wrapper'] },
       ...strip(rendered.Modal),
     },
+    Badge: strip(rendered.Badge),
+    TextArea: strip(rendered.TextArea),
+    Select: {
+      // Everything but the trigger renders inside a portal. Read from
+      // src/components/inputs/select.tsx as it was before the helpers.
+      positioner: { hooks: [], keys: ['positioner'] },
+      popup: { hooks: [], keys: ['popup', 'popup-<size>'] },
+      list: { hooks: [], keys: ['list'] },
+      scrollArrow: { hooks: [], keys: ['scroll-arrow'] },
+      item: { hooks: ['infonomic-select-item'], keys: ['select-item'] },
+      itemIndicator: {
+        hooks: ['infonomic-select-item-indicator'],
+        keys: ['select-item-indicator'],
+      },
+    },
   },
   // Read from the class:list in button.astro and icon-button.astro: bare hooks
   // beside the module classes, and no infonomic-* hooks.
@@ -33,5 +52,9 @@ const baseline = {
   },
 }
 const file = resolve(import.meta.dirname, '../fixtures/class-output.json')
+const previous = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+const added = Object.keys(baseline.react).filter((name) => !(name in (previous.react ?? {})))
+baseline.react = { ...baseline.react, ...previous.react }
+baseline.astro = { ...baseline.astro, ...previous.astro }
 writeFileSync(file, `${JSON.stringify(baseline, null, 2)}\n`)
-console.log(`recorded ${file}`)
+console.log(`recorded ${added.join(', ') || 'nothing new'} in ${file}`)

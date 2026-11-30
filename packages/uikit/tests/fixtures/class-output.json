@@ -255,6 +255,124 @@
         "hooks": ["infonomic-modal-actions"],
         "keys": ["modal-actions"]
       }
+    },
+    "Badge": {
+      "{}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-primary"],
+        "keys": ["badge", "primary"]
+      },
+      "{\"intent\":\"primary\"}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-primary"],
+        "keys": ["badge", "primary"]
+      },
+      "{\"intent\":\"secondary\"}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-secondary"],
+        "keys": ["badge", "secondary"]
+      },
+      "{\"intent\":\"noeffect\"}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-noeffect"],
+        "keys": ["badge", "noeffect"]
+      },
+      "{\"intent\":\"success\"}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-success"],
+        "keys": ["badge", "success"]
+      },
+      "{\"intent\":\"info\"}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-info"],
+        "keys": ["badge", "info"]
+      },
+      "{\"intent\":\"warning\"}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-warning"],
+        "keys": ["badge", "warning"]
+      },
+      "{\"intent\":\"danger\"}": {
+        "hooks": ["infonomic-badge", "infonomic-badge-danger"],
+        "keys": ["badge", "danger"]
+      }
+    },
+    "TextArea": {
+      "{}": {
+        "hooks": [
+          "infonomic-text-area",
+          "infonomic-text-area-outlined",
+          "infonomic-text-area-primary"
+        ],
+        "keys": ["input", "outlined", "primary", "text-area"]
+      },
+      "{\"variant\":\"outlined\"}": {
+        "hooks": [
+          "infonomic-text-area",
+          "infonomic-text-area-outlined",
+          "infonomic-text-area-primary"
+        ],
+        "keys": ["input", "outlined", "primary", "text-area"]
+      },
+      "{\"variant\":\"filled\"}": {
+        "hooks": [
+          "infonomic-text-area",
+          "infonomic-text-area-filled",
+          "infonomic-text-area-primary"
+        ],
+        "keys": ["input", "filled", "primary", "text-area"]
+      },
+      "{\"variant\":\"underlined\"}": {
+        "hooks": [
+          "infonomic-text-area",
+          "infonomic-text-area-underlined",
+          "infonomic-text-area-primary"
+        ],
+        "keys": ["input", "underlined", "primary", "text-area", "underlined"]
+      },
+      "{\"intent\":\"danger\"}": {
+        "hooks": [
+          "infonomic-text-area",
+          "infonomic-text-area-outlined",
+          "infonomic-text-area-danger"
+        ],
+        "keys": ["input", "outlined", "danger", "text-area"]
+      },
+      "{\"error\":true}": {
+        "hooks": [
+          "infonomic-text-area",
+          "infonomic-text-area-outlined",
+          "infonomic-text-area-primary"
+        ],
+        "keys": ["input", "outlined", "primary", "text-area", "error"]
+      },
+      "{\"variant\":\"filled\",\"intent\":\"success\",\"error\":true}": {
+        "hooks": [
+          "infonomic-text-area",
+          "infonomic-text-area-filled",
+          "infonomic-text-area-success"
+        ],
+        "keys": ["input", "filled", "success", "text-area", "error"]
+      }
+    },
+    "Select": {
+      "positioner": {
+        "hooks": [],
+        "keys": ["positioner"]
+      },
+      "popup": {
+        "hooks": [],
+        "keys": ["popup", "popup-<size>"]
+      },
+      "list": {
+        "hooks": [],
+        "keys": ["list"]
+      },
+      "scrollArrow": {
+        "hooks": [],
+        "keys": ["scroll-arrow"]
+      },
+      "item": {
+        "hooks": ["infonomic-select-item"],
+        "keys": ["select-item"]
+      },
+      "itemIndicator": {
+        "hooks": ["infonomic-select-item-indicator"],
+        "keys": ["select-item-indicator"]
+      }
     }
   },
   "astro": {

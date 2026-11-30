@@ -15,10 +15,12 @@ const dist = resolve(import.meta.dirname, '../../dist')
 const load = (path) => import(pathToFileURL(resolve(dist, path)).href)
 
 /** Class tokens of the first element in `html`, split into hooks and module keys. */
-export function splitClasses(html, map) {
-  const tokens = (html.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean)
+export function splitClasses(html, map, tag = '\\w+') {
+  const element = new RegExp(`<${tag}\\b[^>]*?\\sclass="([^"]*)"`)
+  const tokens = (html.match(element)?.[1] ?? '').split(/\s+/).filter(Boolean)
   const keysByClass = new Map()
-  for (const [key, value] of Object.entries(map)) {
+  // Several maps for an element that carries classes from more than one module.
+  for (const [key, value] of [map].flat().flatMap(Object.entries)) {
     // A map lists some classes under two keys (`filled-weak` and `filledWeak`).
     if (!keysByClass.has(value) || key.includes('-')) keysByClass.set(value, key)
   }
@@ -51,6 +53,15 @@ export const iconButtonCases = [
   { round: false },
   { intent: 'danger', variant: 'outlined', size: 'lg' },
 ]
+export const badgeCases = [{}, ...intents.map((intent) => ({ intent }))]
+export const textAreaVariants = ['outlined', 'filled', 'underlined']
+export const textAreaCases = [
+  {},
+  ...textAreaVariants.map((variant) => ({ variant })),
+  { intent: 'danger' },
+  { error: true },
+  { variant: 'filled', intent: 'success', error: true },
+]
 export const caseName = (props) => JSON.stringify(props)
 
 export async function renderReact() {
@@ -64,7 +75,21 @@ export async function renderReact() {
     content: (await load('widgets/modal/modal-content.js')).ModalContent,
     actions: (await load('widgets/modal/modal-actions.js')).ModalActions,
   }
-  const out = { Button: {}, IconButton: {}, Modal: {} }
+  const { Badge } = await load('components/badge/badge.js')
+  const { default: badgeMap } = await load('components/badge/badge.module.js')
+  const { TextArea } = await load('components/inputs/text-area.js')
+  const { default: inputMap } = await load('components/inputs/input.module.js')
+  const { default: textAreaMap } = await load('components/inputs/text-area.module.js')
+  const out = { Button: {}, IconButton: {}, Modal: {}, Badge: {}, TextArea: {} }
+  for (const props of badgeCases)
+    out.Badge[caseName(props)] = splitClasses(renderToStaticMarkup(h(Badge, props, 'x')), badgeMap)
+  // The textarea carries classes from two modules: the Input's and its own.
+  for (const props of textAreaCases)
+    out.TextArea[caseName(props)] = splitClasses(
+      renderToStaticMarkup(h(TextArea, { id: 'a', name: 'a', rows: 2, ...props })),
+      [inputMap, textAreaMap],
+      'textarea'
+    )
   for (const props of buttonCases)
     out.Button[caseName(props)] = splitClasses(
       renderToStaticMarkup(h(Button, { ...props, ripple: false }, 'x')),
