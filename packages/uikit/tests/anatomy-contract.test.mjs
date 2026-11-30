@@ -124,7 +124,7 @@ const accordionCss = readFileSync(resolve(src, accordion.module), 'utf8')
 test('nested state selectors are attributed to the part they are nested in', () => {
   const found = mismatches(postcss.parse(accordionCss), without(accordion, 'content', 'states'))
   assert.deepEqual(found, [
-    'content: the stylesheet reads data-open, not documented',
+    'content: the stylesheet reads data-starting-style, not documented',
     'content: the stylesheet reads data-ending-style, not documented',
   ])
 })
@@ -173,7 +173,7 @@ test('a state read inside :has() belongs to a descendant, not to the part itself
   )
 })
 
-test('a variable read in @keyframes is attributed to the part that runs the animation', () => {
+test('an undocumented adapter-supplied variable read by a part is reported', () => {
   const found = mismatches(
     postcss.parse(accordionCss),
     without(accordion, 'content', 'suppliedVariables')
@@ -181,6 +181,47 @@ test('a variable read in @keyframes is attributed to the part that runs the anim
   assert.deepEqual(found, [
     'content: the stylesheet reads --accordion-panel-height, which nothing in the kit sets',
   ])
+})
+
+// The accordion animated with keyframes until it moved to a transition, and no
+// rule of its stylesheet runs them now. This keeps that shape under test: the
+// variable is read only inside @keyframes that a part runs.
+const keyframesCss = `
+@layer infonomic-components {
+  .content,
+  :global(.infonomic-accordion-content) {
+    overflow: hidden;
+
+    &[data-starting-style] {
+      animation: accordionSlideDown 300ms;
+    }
+
+    &[data-ending-style] {
+      animation: accordionSlideUp 300ms;
+    }
+  }
+
+  @keyframes accordionSlideDown {
+    from { height: 0; }
+    to { height: var(--accordion-panel-height); }
+  }
+
+  @keyframes accordionSlideUp {
+    from { height: var(--accordion-panel-height); }
+    to { height: 0; }
+  }
+}`
+
+test('a variable read in @keyframes is attributed to the part that runs the animation', () => {
+  const content = { parts: { content: accordion.parts.content } }
+  assert.deepEqual(mismatches(postcss.parse(keyframesCss), { ...accordion, ...content }), [])
+  assert.deepEqual(
+    mismatches(postcss.parse(keyframesCss), {
+      ...accordion,
+      parts: { content: without(accordion, 'content', 'suppliedVariables').parts.content },
+    }),
+    ['content: the stylesheet reads --accordion-panel-height, which nothing in the kit sets']
+  )
 })
 
 test('a modifier used on a part that does not document it is reported', async () => {

@@ -56,10 +56,11 @@
   }
 
   /* External link */
+  /* The icons are inlined so that a host has no files to serve. */
   .external-link::after {
     content: "";
     display: inline-block;
-    background-image: url("/external-link-light.svg");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000855'%3E%3Cpath d='M19 19H5V5h7V3H3v18h18v-9h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: 20% 50%;
     background-size: 65% auto;
@@ -70,7 +71,7 @@
 
   .dark .external-link::after,
   [data-theme="dark"] .external-link::after {
-    background-image: url("/external-link-dark.svg");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23dddddd'%3E%3Cpath d='M19 19H5V5h7V3H3v18h18v-9h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z'/%3E%3C/svg%3E");
   }
 
   .primary-strong {

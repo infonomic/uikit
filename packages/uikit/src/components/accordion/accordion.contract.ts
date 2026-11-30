@@ -25,10 +25,10 @@ export const accordionContract = {
     },
     content: {
       description:
-        'The collapsible panel. Base UI `Accordion.Panel`. Animates its height open and closed, so the behaviour layer must publish the panel height.',
+        'The collapsible panel. Base UI `Accordion.Panel`. Its height moves between the published panel height and zero with a transition, so the behaviour layer must publish the height, set `data-starting-style` for the first frame of an open and `data-ending-style` while it closes.',
       plainClass: 'infonomic-accordion-content',
       moduleClass: 'content',
-      states: ['data-open', 'data-ending-style'],
+      states: ['data-starting-style', 'data-ending-style'],
       suppliedVariables: ['--accordion-panel-height'],
     },
   },

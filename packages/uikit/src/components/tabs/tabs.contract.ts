@@ -20,10 +20,11 @@ export const tabsContract = {
       moduleClass: 'tabs-trigger',
     },
     content: {
-      description: 'One panel. Base UI `Tabs.Panel`. Hidden while it has `data-hidden`.',
+      description:
+        'One panel. Base UI `Tabs.Panel`. Hidden while it has `data-hidden`, and while it has `data-ending-style`: there is no exit animation, so an outgoing panel that is still mounted does not show beside the incoming one.',
       plainClass: 'infonomic-tabs-content',
       moduleClass: 'tabs-content',
-      states: ['data-hidden'],
+      states: ['data-hidden', 'data-ending-style'],
     },
   },
 } as const satisfies ComponentContract

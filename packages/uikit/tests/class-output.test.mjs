@@ -392,6 +392,28 @@ test(
   }
 )
 
+test('the accordion still ships the keyframes whose names 7.0.0 published', buildCheck, () => {
+  // The panel animates with a transition now, but the keyframe names are keys
+  // of the published class map. Each must still be a key, in the map and in
+  // its declarations, and name a @keyframes rule that the stylesheet ships.
+  const dir = resolve(root, 'dist/components/accordion')
+  const map = readFileSync(resolve(dir, 'accordion.module.js'), 'utf8')
+  const sheet = readFileSync(resolve(root, 'dist/css/accordion.css'), 'utf8')
+  for (const key of ['accordionSlideDown', 'accordionSlideUp']) {
+    const generated = map.match(new RegExp(`${key}:\\s*"([\\w-]+)"`))?.[1]
+    assert.ok(generated, `${key} is a key of the class map`)
+    assert.ok(
+      new RegExp(`@keyframes ${generated}\\s*\\{`).test(sheet),
+      `${key} names a @keyframes rule in the shipped stylesheet`
+    )
+    for (const declaration of ['accordion.module.css.d.ts', 'accordion.module.d.css.ts'])
+      assert.match(
+        readFileSync(resolve(dir, declaration), 'utf8'),
+        new RegExp(`readonly "${key}": string`)
+      )
+  }
+})
+
 test('built class helpers import nothing from the React side', buildCheck, () => {
   const dist = resolve(root, 'dist')
   const helpers = files(dist).filter((f) => f.endsWith('.classes.js'))

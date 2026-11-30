@@ -58,6 +58,15 @@
       display: none;
     }
 
+    /*
+     * A behaviour layer may keep the outgoing panel mounted, with this
+     * attribute, until its exit finishes. The kit has no tab exit, so the panel
+     * is hidden at once and never shows beside the incoming one.
+     */
+    &[data-ending-style] {
+      display: none;
+    }
+
     &:focus {
       outline: none;
     }
