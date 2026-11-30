@@ -1153,7 +1153,8 @@ Decided by the owner: the release is a major, 7.0.0; the stack lands on
 - The GitHub "Release" workflow ran on Node 26 and passed install, then failed
   at its publish step: it started before the registry listed 7.0.0, tried to
   publish it, and npm answered `E404` on the `PUT`. Nothing was published
-  twice. The workflow is unchanged and is the owner's to decide.
+  twice. The owner then had the workflow removed, since releases are
+  published by `./publish-packages.sh`.
 - The spec's status was set to "In force".
 
 ## Noted for later (base scales)
