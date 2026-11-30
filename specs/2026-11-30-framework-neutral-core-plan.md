@@ -640,6 +640,143 @@ import it, and it may import nothing from the React side.
   in the adapter (combo-button, loaders, shimmer, drawer, tooltip,
   control-buttons).
 
+### M3 prototype (2026-11-30, branch `feat/core-rollout`, stacked on M2)
+
+Uncommitted, for review. Rollout to other components has not started.
+
+**The factory**: `src/core/part-classes.ts`, internal (no package export, not
+in `react.ts`). `createPartClasses(contract, styles)` returns
+`part(name, choices)`, where `choices` maps an option of that part to one of
+its module keys, typed from the contract. Output is the plain hooks (part, then
+each choice in the order given) followed by the generated classes for the
+same. Rules it applies:
+
+- an option set to `undefined`, `null` or `false` adds nothing;
+- a documented choice with no key in the class map keeps its plain hook and
+  adds no generated class (the TextArea case);
+- a choice the contract does not document adds nothing, where the M1 Button
+  helper would have emitted `infonomic-button-bogus undefined`;
+- a part with no `moduleClass` is its hook alone; an unknown part throws.
+
+**Helpers**
+
+| Component | Public shape | What the helper adds to the factory |
+|---|---|---|
+| Badge (new) | `badgeClasses({ intent })` | the `primary` default |
+| Modal | `modalClasses.backdrop` and so on, unchanged | nothing; strings are identical to M1 |
+| Select (new) | `selectClasses.popup({ size })` beside five fixed strings | `size: 'sm'` becomes the module key `popup-sm` |
+| Button | `buttonClasses({ intent, variant, size, fullWidth, shape })`, unchanged | defaults; `fullWidth` boolean to the `fullWidth` key |
+| TextArea (new) | `textAreaClasses({ variant, intent, error })` | composes Input's root for the same variant and intent, `error` to Input's `error` key |
+
+React `Badge` and `Select` now build their classes from the helpers. Select
+gains the documented hooks it did not emit: `infonomic-select-positioner`,
+`-popup`, `-popup-<size>`, `-list`, `-scroll-arrow`.
+
+**Tests**: 167 source tests, 175 with the build checks, all passing;
+`typecheck` and `lint` clean.
+
+- `tests/part-classes.test.mjs`: the factory rules above, and that the file
+  has no run-time import.
+- `class-output`: Badge, Select and TextArea against baselines recorded from
+  the build before the change (Select's from source, as it renders in a
+  portal); Modal's strings compared exactly; a build check that calls the five
+  built helpers and requires every generated class in the matching stylesheet
+  and no `undefined`; every `classes/` entry has declarations and there is one
+  per helper file; the React-free guard follows `core/part-classes.js` and
+  requires every helper to reach it.
+- The CSS stub used by the source tests answered any key, which hid exactly
+  the TextArea defect. It now gives each module the keys the compiler gives it
+  (local classes that have declarations, plus camel-case aliases), and a build
+  check compares those keys with the compiled maps.
+- Mutation: making the factory push a missing class as a string fails three
+  tests (two in `part-classes`, the TextArea one in `class-output`).
+- The typed `choices` were checked with a throwaway file of `@ts-expect-error`
+  lines (wrong value, wrong option, wrong part, a module key passed where the
+  public value belongs, choices on a part with none). It is not committed: the
+  build compiles every `.ts` under `src`.
+
+**Browser** (React demo in development, Chrome through Playwright, a temporary
+route, since removed): Badge default and danger, Select `size="sm"` opened,
+TextArea `variant="filled"`. Every part carried its plain hook and generated
+class, no `undefined` token anywhere on the page, no page errors. Computed
+styles applied on each part (popup surface and radius, positioner `z-index:
+50`, item padding, indicator absolutely positioned, filled text area tinted
+with no top border). `@layer overrides` rules on
+`.infonomic-select-popup-sm`, `.infonomic-select-list` and
+`.infonomic-badge-danger` all took effect; the first two could not have
+matched before this change. The scroll arrows did not render (a two-item
+list does not scroll), so their hook was checked in source only.
+
+**Changes outside the helpers**
+
+- `tsconfig.build.json` includes `src/**/*.classes.ts`. Declarations were
+  emitted only for files `react.ts` reaches, so a helper not yet used by a
+  React component (TextArea's) had a `classes/` entry with no types.
+- `record-class-output.mjs` keeps entries already in the fixture. Recording
+  again had started to absorb hooks added since M1 into Button's baseline.
+
+**Deviations and questions for review**
+
+- *Button's class order changed.* The same tokens, but the factory's order
+  (all hooks, then all generated classes) replaces M1's (`fullWidth` and
+  `shape` interleaved at the end, variant before intent). Unreleased, and
+  order has no effect on the cascade.
+- *React and Astro TextArea are not switched.* The prototype asked for the
+  helper and its test. Two things to settle when they are: the React
+  component emits `infonomic-text-area-<intent>`, which no contract documents
+  (keep it in the component as its own extra hook, or document it); and it
+  does not emit the `infonomic-input*` hooks the contract says a text area
+  carries, which the helper adds.
+- *`infonomic-select-container`* (the wrapper `div`) stays in the React
+  component. It could become a hook-only part of the contract, as Accordion's
+  root is.
+- *Select's trigger* is a `Button`; `selectClasses` has no trigger part and
+  its doc comment points to `buttonClasses`.
+- The Effect UI fixture was not rebuilt against a fresh tarball.
+
+**Changes after the prototype review**
+
+The reviewer kept the factory and the public shapes, and found two defects.
+Each now has a check that fails on the original code.
+
+- *TextArea's published types needed React's.* `TextAreaClassOptions` took
+  `Intent` and `Variant` from `inputs/@types/input.ts`, which also imports
+  `ReactNode`. The styling options moved to `inputs/@types/input-options.ts`,
+  free of React; `input.ts` re-exports them, so existing imports are unchanged.
+  Two guards:
+  - source: every `*.classes.ts` and `*.contract.ts` is followed through its
+    imports, `import type` included, and may reach no package;
+  - build (`tests/packed-consumer.test.mjs`): packs the kit, unpacks the
+    tarball into an empty temporary `node_modules` (no React, no
+    `@types/react`, nothing installed, so it runs offline) and type-checks a
+    consumer of every `classes/` entry under `nodenext`, `strict`,
+    `exactOptionalPropertyTypes` and `skipLibCheck: false`. Before the fix it
+    failed with TS2307 on `input.d.ts`.
+- *The CSS stub left out local keyframe names*, which the compiler hashes and
+  exports in the same map (Accordion's `accordionSlideDown`, and five other
+  modules). The stub now includes them, and the key comparison runs over all
+  44 modules, not only those with helpers. All match. Removing the keyframe
+  handling fails the check on Accordion.
+
+Decided at the review, for the rollout:
+
+- **TextArea**: when the wrappers switch, React keeps
+  `infonomic-text-area-<intent>` as its own compatibility hook; the helper
+  expresses intent through the composed Input classes. Astro keeps its bare
+  hooks in its adapter.
+- **Select**: `infonomic-select-container` becomes a hook-only part of the
+  contract, exposed as `selectClasses.container`.
+- **Button**: the reordered class string is accepted. Compatibility is tested
+  by token membership, as the baseline tests already do.
+
+Also confirmed by the reviewer: the Effect fixture builds against a fresh
+prototype tarball with no React or Base UI in its production JavaScript; in
+Chrome a 100-item Select rendered one scroll arrow on opening and both after
+scrolling, each with `infonomic-select-scroll-arrow` and the generated class.
+
+State after the review changes: 168 source tests, 177 with the build checks,
+all passing; `typecheck` and `lint` clean.
+
 ## Noted for later (base scales)
 
 - `button.module.css`: hard-coded min-heights, font sizes and paddings per size.
