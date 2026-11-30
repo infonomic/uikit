@@ -13,8 +13,8 @@ published package in this monorepo. The repository is public.
   and hand-written HTML. `apps/tanstack` is the reference host for the layer
   contract.
 - `specs/`: task specs and plans as sibling `<date>-<name>-spec.md` and
-  `<date>-<name>-plan.md` files. A plan is temporary and is deleted once its work
-  is released.
+  `<date>-<name>-plan.md` files. Both are kept after the work is released, for
+  history and reference: the plan records what was done, checked and decided.
 
 ## Commands
 
