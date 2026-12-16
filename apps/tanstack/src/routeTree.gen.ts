@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ButtonsRouteImport } from './routes/buttons'
 import { Route as CardsRouteImport } from './routes/cards'
+import { Route as KitRouteImport } from './routes/kit'
 import { Route as ProseRouteImport } from './routes/prose'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const CardsRoute = CardsRouteImport.update({
   path: '/cards',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KitRoute = KitRouteImport.update({
+  id: '/kit',
+  path: '/kit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProseRoute = ProseRouteImport.update({
   id: '/prose',
   path: '/prose',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/buttons': typeof ButtonsRoute
   '/cards': typeof CardsRoute
+  '/kit': typeof KitRoute
   '/prose': typeof ProseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/buttons': typeof ButtonsRoute
   '/cards': typeof CardsRoute
+  '/kit': typeof KitRoute
   '/prose': typeof ProseRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/buttons': typeof ButtonsRoute
   '/cards': typeof CardsRoute
+  '/kit': typeof KitRoute
   '/prose': typeof ProseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/buttons' | '/cards' | '/prose'
+  fullPaths: '/' | '/buttons' | '/cards' | '/kit' | '/prose'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/buttons' | '/cards' | '/prose'
-  id: '__root__' | '/' | '/buttons' | '/cards' | '/prose'
+  to: '/' | '/buttons' | '/cards' | '/kit' | '/prose'
+  id: '__root__' | '/' | '/buttons' | '/cards' | '/kit' | '/prose'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ButtonsRoute: typeof ButtonsRoute
   CardsRoute: typeof CardsRoute
+  KitRoute: typeof KitRoute
   ProseRoute: typeof ProseRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kit': {
+      id: '/kit'
+      path: '/kit'
+      fullPath: '/kit'
+      preLoaderRoute: typeof KitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/prose': {
       id: '/prose'
       path: '/prose'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ButtonsRoute: ButtonsRoute,
   CardsRoute: CardsRoute,
+  KitRoute: KitRoute,
   ProseRoute: ProseRoute,
 }
 export const routeTree = rootRouteImport

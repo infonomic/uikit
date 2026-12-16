@@ -1,0 +1,286 @@
+@layer base,
+  infonomic-base,
+  theme,
+  infonomic-theme,
+  infonomic-functional,
+  infonomic-typography,
+  components,
+  infonomic-components,
+  overrides,
+  infonomic-utilities,
+  utilities;
+
+/*
+ * The Kit page: a header, then a grid of demo panels (plain-class Cards),
+ * packed as masonry by src/kit.ts. The page's own rules go in `components`;
+ * restyles of kit parts, through their infonomic-* hooks, go in `overrides`.
+ */
+@layer components {
+  body {
+    background-color: white;
+  }
+
+  .dark body {
+    background-color: var(--canvas-900);
+  }
+
+  .kit-page {
+    max-width: 92rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
+    font-size: 0.875rem;
+  }
+
+  .kit-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .kit-header h1 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.375rem;
+  }
+
+  .kit-header p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+
+  .kit-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .kit-nav a {
+    color: inherit;
+  }
+
+  .kit-grid {
+    --demo-gap: 1.25rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--demo-gap);
+    margin-top: 1.75rem;
+    align-items: start;
+  }
+
+  /*
+   * Once the script is measuring, rows are 4px and each panel spans what its
+   * height needs; the row gap becomes each panel's bottom margin, which the
+   * script counts. Before that (or with no script), it is an ordinary grid.
+   */
+  .kit-grid[data-masonry] {
+    grid-auto-rows: 4px;
+    row-gap: 0;
+  }
+
+  .kit-grid[data-masonry] > * {
+    margin-bottom: var(--demo-gap);
+  }
+
+  .kit-panel {
+    min-width: 0;
+    scroll-margin-top: 2rem;
+  }
+
+  @media (min-width: 46rem) {
+    .kit-panel-wide {
+      grid-column: span 2;
+    }
+  }
+
+  .kit-panel-full {
+    grid-column: 1 / -1;
+  }
+
+  .kit-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .kit-stage p {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  /* Everything fills the panel, except a standalone button. */
+  .kit-stage > button {
+    align-self: flex-start;
+  }
+
+  .kit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .kit-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .kit-note {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .kit-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .kit-fieldset legend {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .kit-nested {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-left: 1.5rem;
+  }
+
+  /* The Avatar root fills its box: this is the box. */
+  .kit-avatar {
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .kit-loaders {
+    gap: 2rem;
+  }
+
+  .kit-shimmer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .kit-shimmer > :last-child {
+    flex: 1;
+  }
+
+  /* The kit's ScrollArea root takes its size from the host. */
+  .kit-scroll-area {
+    height: 14rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+  }
+
+  .kit-scroll-list {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    list-style: none;
+  }
+
+  .kit-scroll-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /*
+   * The kit styles every part except icons, whose markup comes from React: these
+   * rules stand in for the React icon wrapper.
+   */
+  .kit-icon {
+    display: flex;
+    width: 1.375rem;
+    height: 1.375rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .kit-icon svg {
+    display: block;
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    fill: currentColor;
+  }
+
+  .kit-accordion-chevron {
+    flex: none;
+    margin-left: auto;
+    transition: transform 300ms cubic-bezier(0.87, 0, 0.13, 1);
+  }
+
+  .kit-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  /*
+   * The kit's Accordion is deliberately near-unstyled, as each host draws its
+   * own. This is the Kit page's: ruled rows with a turning chevron.
+   */
+  .kit-accordion .infonomic-accordion-item {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .kit-accordion .infonomic-accordion-trigger {
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .kit-accordion .infonomic-accordion-trigger[data-panel-open] .kit-accordion-chevron {
+    transform: rotate(180deg);
+  }
+
+  .kit-accordion .infonomic-accordion-content p {
+    padding-bottom: 0.75rem;
+    color: var(--muted);
+  }
+
+  /*
+   * Base UI hides the browser's scrollbar on the viewport with an inline
+   * style; with no behaviour library, the page does it here, and the kit's
+   * scrollbar stands in for it.
+   */
+  .kit-scroll-area .infonomic-scroll-area-viewport {
+    overflow-y: scroll;
+    scrollbar-width: none;
+  }
+
+  .kit-scroll-area .infonomic-scroll-area-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Base UI places the scrollbar with inline styles too. */
+  .kit-scroll-area .infonomic-scroll-area-scrollbar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-end: 0;
+    touch-action: none;
+  }
+}

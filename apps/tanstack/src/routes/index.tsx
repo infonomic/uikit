@@ -44,7 +44,7 @@ function Index() {
           </p>
 
           <div className={styles['hero-cta']}>
-            <Button intent="primary" variant="filled" size="md">
+            <Button intent="primary" variant="filled" size="md" render={<Link to="/kit" />}>
               Browse the catalog
             </Button>
             <Button
@@ -396,7 +396,10 @@ function Index() {
             </p>
           </div>
           <div className={styles['band-cta']}>
-            <Button intent="primary" variant="filled" size="md" render={<Link to="/buttons" />}>
+            <Button intent="primary" variant="filled" size="md" render={<Link to="/kit" />}>
+              Kit
+            </Button>
+            <Button intent="primary" variant="outlined" size="md" render={<Link to="/buttons" />}>
               Buttons
             </Button>
             <Button intent="secondary" variant="outlined" size="md" render={<Link to="/cards" />}>

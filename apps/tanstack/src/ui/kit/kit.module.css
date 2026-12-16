@@ -1,0 +1,248 @@
+/*
+ * The Kit page: a header, then a grid of demo panels (uikit Cards), packed as
+ * masonry by the useMasonry hook. The host's own component CSS goes in the
+ * `components` layer; restyles of kit parts, through their plain infonomic-*
+ * hooks, go in `overrides`.
+ */
+@layer components {
+  .page {
+    max-width: 92rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem);
+    font-size: 0.875rem;
+  }
+
+  .header h1 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.375rem;
+  }
+
+  .header p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 60ch;
+  }
+
+  .grid {
+    --demo-gap: 1.25rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--demo-gap);
+    margin-top: 1.75rem;
+    align-items: start;
+  }
+
+  /*
+   * Once the hook is measuring, rows are 4px and each panel spans what its
+   * height needs; the row gap becomes each panel's bottom margin, which the
+   * hook counts. Before that (or with no script), it is an ordinary grid.
+   */
+  .grid[data-masonry] {
+    grid-auto-rows: 4px;
+    row-gap: 0;
+  }
+
+  .grid[data-masonry] > * {
+    margin-bottom: var(--demo-gap);
+  }
+
+  .panel {
+    min-width: 0;
+    scroll-margin-top: 5rem;
+  }
+
+  @media (min-width: 46rem) {
+    .panel-wide {
+      grid-column: span 2;
+    }
+  }
+
+  .panel-full {
+    grid-column: 1 / -1;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .stage p {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  /* Everything fills the panel, except a standalone button. */
+  .stage > button {
+    align-self: flex-start;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .fieldset legend {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .nested {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-left: 1.5rem;
+  }
+
+  /* The Avatar root fills its box: this is the box. */
+  .avatar {
+    display: inline-flex;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .loaders {
+    gap: 2rem;
+  }
+
+  /* An avatar-and-two-lines placeholder, as a list row shows while it loads. */
+  .shimmer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .shimmer > :last-child {
+    flex: 1;
+  }
+
+  /* The kit's ScrollArea root takes its size from the host. */
+  .scroll-area {
+    height: 14rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+  }
+
+  .scroll-list {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    list-style: none;
+  }
+
+  .scroll-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .accordion-chevron {
+    flex: none;
+    margin-left: auto;
+    transition: transform 300ms cubic-bezier(0.87, 0, 0.13, 1);
+  }
+
+  .code {
+    position: relative;
+  }
+
+  .code pre {
+    max-height: 28rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+
+  .code-copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 1.25rem;
+  }
+}
+
+@layer overrides {
+  /*
+   * The kit's Accordion is deliberately near-unstyled, as each host draws its
+   * own. This is the Kit page's: ruled rows with a turning chevron.
+   */
+  .accordion :global(.infonomic-accordion-item) {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .accordion :global(.infonomic-accordion-trigger) {
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .accordion :global(.infonomic-accordion-trigger)[data-panel-open] .accordion-chevron {
+    transform: rotate(180deg);
+  }
+
+  .accordion :global(.infonomic-accordion-content) p {
+    padding-bottom: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* B, I and U: one width, whatever the glyph. */
+  .tool-button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /*
+   * The Code panel's tabs are file names. Together they are wider than a
+   * phone, so let the list wrap: each tab keeps its own width.
+   */
+  .code-tabs :global(.infonomic-tabs-list) {
+    flex-wrap: wrap;
+  }
+
+  .code-tabs :global(.infonomic-tabs-trigger) {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}

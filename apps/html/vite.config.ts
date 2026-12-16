@@ -1,3 +1,5 @@
+import { resolve } from 'node:path'
+
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, loadEnv } from 'vite'
 
@@ -8,6 +10,13 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     cssMinify: 'lightningcss',
+    // Two pages: the plain-class demo and the component kit.
+    rollupOptions: {
+      input: {
+        index: resolve(import.meta.dirname, 'index.html'),
+        kit: resolve(import.meta.dirname, 'kit.html'),
+      },
+    },
   },
   server: {
     port: 5176
