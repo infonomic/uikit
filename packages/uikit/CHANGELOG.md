@@ -1,5 +1,12 @@
 # @infonomic/uikit
 
+## 7.1.2
+
+### Patch Changes
+
+- popovers (**`Select`**, **`Dropdown`**, **`Tooltip`**, **`Autocomplete`**, **`DatePicker`**) now stack above **`Modal`** via a new `--z-index-popover` token, and **`Drawer`** wraps its popup in a Base UI viewport
+  fixed the **`Avatar`** fallback on cards and added an `--avatar-fallback-background` variable
+
 ## 7.1.1
 
 ### Patch Changes
