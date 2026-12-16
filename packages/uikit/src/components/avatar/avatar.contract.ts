@@ -19,6 +19,7 @@ export const avatarContract = {
         'Shown when there is no image, or while it loads or if it fails. Base UI `Avatar.Fallback`.',
       plainClass: 'infonomic-avatar-fallback',
       moduleClass: 'avatar-fallback',
+      themingVariables: ['--avatar-fallback-background'],
     },
     text: {
       description: 'The initials inside the fallback.',
