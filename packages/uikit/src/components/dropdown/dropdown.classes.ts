@@ -13,6 +13,7 @@ const part = createPartClasses(dropdownContract, styles)
  * Importing this module loads the Dropdown stylesheet.
  */
 export const dropdownClasses = {
+  positioner: part('positioner'),
   trigger: part('trigger'),
   content: part('content'),
   subcontent: part('subcontent'),

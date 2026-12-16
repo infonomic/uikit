@@ -50,8 +50,10 @@
     /* 14px */
   }
 
+  /* Month and year menus share a stacking context with the DatePicker
+     positioner. Keep them one level above it when a host changes the token. */
   .select-content {
-    z-index: 100;
+    z-index: calc(var(--z-index-popover) + 1);
     background-color: var(--background);
     color: var(--foreground);
   }

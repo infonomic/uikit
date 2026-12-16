@@ -65,6 +65,7 @@ const Content = ({
 } & Omit<React.ComponentProps<typeof Menu.Popup>, 'className'>): React.JSX.Element => {
   return (
     <Menu.Positioner
+      className={dropdownClasses.positioner}
       side={side}
       sideOffset={sideOffset}
       align={align}
@@ -170,6 +171,7 @@ const SubContent = ({
 } & Omit<React.ComponentProps<typeof Menu.Popup>, 'className'>): React.JSX.Element => {
   return (
     <Menu.Positioner
+      className={dropdownClasses.positioner}
       side={side}
       sideOffset={sideOffset}
       align={align}

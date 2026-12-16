@@ -4,6 +4,11 @@ export const dropdownContract = {
   name: 'Dropdown',
   module: 'components/dropdown/dropdown.module.css',
   parts: {
+    positioner: {
+      description: 'Positions the dropdown above a modal when rendered in a portal.',
+      plainClass: 'infonomic-dropdown-positioner',
+      moduleClass: 'positioner',
+    },
     trigger: {
       description: 'Opens the menu. Base UI `Menu.Trigger`. A hook only: no styles of its own.',
       plainClass: 'infonomic-dropdown-trigger',

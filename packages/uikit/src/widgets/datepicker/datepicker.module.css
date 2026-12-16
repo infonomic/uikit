@@ -30,7 +30,7 @@
      rendering behind a Modal. */
   .positioner,
   :global(.infonomic-datepicker-positioner) {
-    z-index: 50;
+    z-index: var(--z-index-popover);
   }
 
   .content,

@@ -27,6 +27,7 @@ const depths = ['drawer-depth-0', 'drawer-depth-1', 'drawer-depth-2'] as const
  * Importing this module loads the Drawer stylesheet.
  */
 export const drawerClasses = {
+  viewport: part('viewport'),
   backdrop: part('backdrop'),
   wrapper: ({ width = 'narrow', depth = 0 }: DrawerWrapperClassOptions = {}): string =>
     part('wrapper', { width: `drawer-${width}`, depth: depths[depth] }),

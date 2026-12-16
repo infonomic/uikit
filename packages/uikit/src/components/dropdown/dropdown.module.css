@@ -11,6 +11,11 @@
   utilities;
 
 @layer infonomic-components {
+  .positioner,
+  :global(.infonomic-dropdown-positioner) {
+    z-index: var(--z-index-popover);
+  }
+
   .dropdown-content,
   .dropdown-subcontent,
   :global(.infonomic-dropdown-content),

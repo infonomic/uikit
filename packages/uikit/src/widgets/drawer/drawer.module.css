@@ -11,6 +11,11 @@
   utilities;
 
 @layer infonomic-components {
+  .viewport,
+  :global(.infonomic-drawer-viewport) {
+    display: contents;
+  }
+
   /* Backdrop overlay (replaces previous Overlay component) */
 
   .backdrop,

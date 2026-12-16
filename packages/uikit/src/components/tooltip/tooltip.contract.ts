@@ -4,6 +4,11 @@ export const tooltipContract = {
   name: 'Tooltip',
   module: 'components/tooltip/tooltip.module.css',
   parts: {
+    positioner: {
+      description: 'Positions the tooltip above a modal when rendered in a portal.',
+      plainClass: 'infonomic-tooltip-positioner',
+      moduleClass: 'positioner',
+    },
     root: {
       description:
         'The tooltip bubble. Base UI `Tooltip.Popup`. It animates from the side reported in `data-side`.',

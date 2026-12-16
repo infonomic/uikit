@@ -13,6 +13,7 @@ const part = createPartClasses(tooltipContract, styles)
  * Importing this module loads the Tooltip stylesheet.
  */
 export const tooltipClasses = {
+  positioner: part('positioner'),
   root: part('root'),
   arrow: part('arrow'),
   arrowFill: part('arrowFill'),

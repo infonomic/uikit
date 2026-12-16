@@ -4,6 +4,11 @@ export const drawerContract = {
   name: 'Drawer',
   module: 'widgets/drawer/drawer.module.css',
   parts: {
+    viewport: {
+      description: 'Base UI swipe and scroll-lock viewport. The popup owns the fixed positioning.',
+      plainClass: 'infonomic-drawer-viewport',
+      moduleClass: 'viewport',
+    },
     backdrop: {
       description:
         'Covers the page behind the drawer. Base UI `Drawer.Backdrop`. Fades while it carries a transition attribute.',

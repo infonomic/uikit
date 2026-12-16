@@ -16,6 +16,7 @@
   .backdrop,
   :global(.infonomic-modal-backdrop) {
     position: fixed;
+    z-index: var(--z-index-modal);
     top: 0;
     left: 0;
     right: 0;
@@ -43,6 +44,7 @@
   .modal-wrapper,
   :global(.infonomic-modal-wrapper) {
     position: fixed;
+    z-index: var(--z-index-modal);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;

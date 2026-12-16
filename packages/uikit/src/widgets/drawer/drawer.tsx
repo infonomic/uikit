@@ -65,12 +65,14 @@ const Drawer = ({
           className={drawerClasses.backdrop}
           style={hasTopOffset ? { top: topOffset } : undefined}
         />
-        <BaseDrawer.Popup
-          className={cx(drawerClasses.wrapper({ width, depth }), className)}
-          style={hasTopOffset ? { top: topOffset } : undefined}
-        >
-          {children}
-        </BaseDrawer.Popup>
+        <BaseDrawer.Viewport className={drawerClasses.viewport}>
+          <BaseDrawer.Popup
+            className={cx(drawerClasses.wrapper({ width, depth }), className)}
+            style={hasTopOffset ? { top: topOffset } : undefined}
+          >
+            {children}
+          </BaseDrawer.Popup>
+        </BaseDrawer.Viewport>
       </BaseDrawer.Portal>
     </BaseDrawer.Root>
   )

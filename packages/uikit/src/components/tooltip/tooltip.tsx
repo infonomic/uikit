@@ -65,7 +65,12 @@ export const Tooltip = function Tooltip({
       >
         <TooltipPrimitive.Trigger render={children} />
         <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Positioner ref={ref} side={side} sideOffset={sideOffset}>
+          <TooltipPrimitive.Positioner
+            className={tooltipClasses.positioner}
+            ref={ref}
+            side={side}
+            sideOffset={sideOffset}
+          >
             <TooltipPrimitive.Popup className={tooltipClasses.root}>
               <TooltipPrimitive.Arrow className={tooltipClasses.arrow}>
                 <ArrowSvg />
